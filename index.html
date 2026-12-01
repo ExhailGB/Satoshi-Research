@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Satoshi Research</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Research">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#0a0c10; --bg2:#0e1117; --panel:#11151c; --panel2:#161b24; --panel3:#1c2230; --line:rgba(232,234,240,.08); --line2:rgba(232,234,240,.14);
+  --ink:#e8eaf0; --ink2:#c3c8d4; --dim:#8a93a6; --faint:#5b6476;
+  --amber:#f5a524; --mint:#34d399; --rose:#fb7185; --sky:#60a5fa; --violet:#a78bfa; --cyan:#22d3ee;
+  --up:var(--mint); --down:var(--rose); --warn:var(--amber);
+  --f-display:'Fraunces',Georgia,'Times New Roman',serif; --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:16px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:400 15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(245,165,36,.07),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(96,165,250,.06),transparent 60%),var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 40%)}
+.wrap{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 60px}
+a{color:var(--sky)} button{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08} h2{font-size:clamp(20px,2.6vw,26px);line-height:1.2} h3{font-size:17px;font-family:var(--f-body);font-weight:600;letter-spacing:0}
+p{margin:.4em 0} .sub{color:var(--dim);max-width:72ch;margin-top:6px}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)} .faint{color:var(--faint)} .up{color:var(--up)} .down{color:var(--down)} .warnc{color:var(--warn)}
+.kicker{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+[hidden]{display:none!important}
+
+/* header */
+header.top{display:flex;align-items:center;gap:14px;padding:6px 0 14px}
+.logo{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#1c2230,#0e1117);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.4)}
+.logo svg{width:24px;height:24px}
+.brand{min-width:0;flex:1 1 auto}.brand b{display:block;font:650 20px/1.1 var(--f-display);letter-spacing:.01em;white-space:nowrap}.brand span{display:block;font:500 10.5px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.brand b{font-size:18px}.brand span{letter-spacing:.1em}#syncChip span{display:none}#syncChip{padding:9px}}
+.top .sp{flex:0 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);font:600 11px var(--f-mono);letter-spacing:.04em;color:var(--ink2);background:rgba(255,255,255,.02);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--faint)} .chip.ok i{background:var(--mint);box-shadow:0 0 8px var(--mint)} .chip.warn i{background:var(--amber)} .chip.err i{background:var(--rose)}
+.iconbtn{all:unset;cursor:pointer;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--ink2)}
+.iconbtn:hover{background:rgba(255,255,255,.05)} .iconbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* nav */
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;gap:4px;padding:5px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;background:rgba(14,17,23,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav.tabs button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;border-radius:10px;font:600 12.5px var(--f-body);color:var(--dim)}
+nav.tabs button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav.tabs button:hover{color:var(--ink)} nav.tabs button[aria-selected="true"]{color:var(--bg);background:var(--amber)}
+nav.tabs button:focus-visible{outline:2px solid var(--sky)}
+@media (max-width:760px){
+  nav.tabs{position:fixed;inset:auto 0 0 0;top:auto;margin:0;border-radius:18px 18px 0 0;border-bottom:0;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:rgba(10,12,16,.95);gap:0}
+  nav.tabs button{flex-direction:column;gap:3px;padding:6px 2px;font-size:10.5px}
+  nav.tabs button svg{width:22px;height:22px}
+  nav.tabs button[aria-selected="true"]{background:none;color:var(--amber)}
+  .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .hide-m{display:none!important}
+}
+
+/* panels */
+.view{display:flex;flex-direction:column;gap:16px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.panel>h2+.sub{margin-bottom:14px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.grid3{grid-template-columns:1fr 1fr}} @media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}.panel{padding:16px}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;font:600 13px var(--f-body);background:var(--amber);color:#1a1205}
+.btn:hover{filter:brightness(1.08)} .btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)} .btn.ghost:hover{background:rgba(255,255,255,.05)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px} .btn[disabled]{opacity:.5;pointer-events:none}
+.link{all:unset;cursor:pointer;color:var(--sky);font-weight:500} .link:hover{text-decoration:underline}
+input,select,textarea{font:400 14px var(--f-body);color:var(--ink);background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(96,165,250,.5);border-color:transparent}
+label.f{display:flex;flex-direction:column;gap:5px;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:11px;border:1px solid var(--line2);background:var(--bg2)}
+.seg button{all:unset;cursor:pointer;padding:6px 11px;border-radius:8px;font:600 12px var(--f-body);color:var(--dim)}
+.seg button[aria-pressed="true"]{background:var(--panel3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{font:600 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;cursor:default}
+table.t th.s{cursor:pointer} table.t th.s:hover{color:var(--ink)} table.t th.on{color:var(--amber)}
+table.t td{padding:10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+table.t th:first-child,table.t td:first-child,table.t td.l,table.t th.l{text-align:left}
+table.t tbody tr{cursor:pointer} table.t tbody tr:hover{background:rgba(255,255,255,.025)}
+td .nm{font:600 14px var(--f-body);color:var(--ink)} td .nm small{font:500 12px var(--f-body);color:var(--dim);margin-left:6px}
+@media (max-width:760px){
+  table.t.cards thead{display:none} table.t.cards,table.t.cards tbody{display:block}
+  table.t.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  table.t.cards td{display:flex;justify-content:space-between;gap:8px;border:0;padding:2px 0;text-align:right}
+  table.t.cards td::before{content:attr(data-l);font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left}
+  table.t.cards td:first-child{grid-column:1/-1;justify-content:flex-start} table.t.cards td:first-child::before{display:none}
+}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;font:600 11px var(--f-mono);letter-spacing:.02em;background:rgba(255,255,255,.05);color:var(--ink2);white-space:nowrap}
+.tag .sw{width:8px;height:8px;border-radius:2px}
+.tag.up{background:rgba(52,211,153,.1);color:var(--mint)} .tag.down{background:rgba(251,113,133,.1);color:var(--rose)} .tag.warn{background:rgba(245,165,36,.1);color:var(--amber)}
+.st{font:600 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
+.st.shortlist{color:var(--amber);border-color:rgba(245,165,36,.4)} .st.buyzone{color:var(--mint);border-color:rgba(52,211,153,.45)} .st.owned{color:var(--sky);border-color:rgba(96,165,250,.45)} .st.research{color:var(--violet);border-color:rgba(167,139,250,.4)} .st.rejected,.st.exit{color:var(--faint)}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.kpi{padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);min-width:0}
+.kpi .k{font:600 10px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.kpi .v{font:600 19px var(--f-mono);margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .n{font-size:12px;color:var(--dim);margin-top:2px;line-height:1.4}
+
+/* rings, bars */
+.ring{position:relative;flex:none;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font:650 var(--rs,22px)/1 var(--f-display)} .ring small{display:block;font:600 8px var(--f-mono);letter-spacing:.04em;color:var(--dim);text-align:center;margin-top:2px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(110px,170px) 1fr 54px;align-items:center;gap:10px;font-size:13px}
+.bar .tr{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:99px;background:var(--amber)}
+.bar .w{font:600 12px var(--f-mono);text-align:right;color:var(--ink2)} .bar .why{grid-column:1/-1;font-size:12px;color:var(--dim);margin-top:-4px}
+@media (max-width:520px){.bar{grid-template-columns:110px 1fr 46px}}
+
+/* sector cards */
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+@media (max-width:400px){.secgrid{grid-template-columns:1fr}}
+.sec{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:var(--r);background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);position:relative;overflow:hidden;min-width:0}
+.sec::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--sc)}
+.sec:hover{border-color:var(--line2);transform:translateY(-1px)} .sec:focus-visible{outline:2px solid var(--sky)}
+.sec .hd{display:flex;gap:14px;align-items:center} .sec h3{font:650 18px/1.2 var(--f-display)}
+.sec .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sec .mini div{font:600 13px var(--f-mono)} .sec .mini span{display:block;font:600 9.5px var(--f-mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.rank{font:650 13px var(--f-mono);color:var(--faint)}
+
+/* crit table */
+.crit{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}
+.crit .c{display:flex;flex-direction:column;min-width:0} .crit .c b{font-weight:600} .crit .c>span{font-size:12px;color:var(--dim)}
+.crit .ctl{display:flex;align-items:center;gap:8px}
+.crit input[type=range]{width:150px;accent-color:var(--amber);padding:0;border:0;background:none}
+.crit .val{font:650 18px var(--f-mono);width:28px;text-align:right}
+.src{font:600 9.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.05);color:var(--dim)}
+.src.data{color:var(--cyan)} .src.you{color:var(--amber)} .src.research{color:var(--violet)}
+.crit .c .why{display:block;font-size:12px;color:var(--dim);margin-top:3px;line-height:1.45;max-width:62ch} .crit .c .why a{color:var(--sky);text-decoration:none} .crit .c .why a:hover{text-decoration:underline}
+@media (max-width:560px){.crit{grid-template-columns:1fr}.crit .ctl{justify-content:space-between}.crit input[type=range]{flex:1;width:auto}}
+
+/* misc */
+.verdict{border-radius:var(--r);padding:20px;border:1px solid var(--line2);background:linear-gradient(120deg,color-mix(in srgb,var(--vc) 14%,transparent),transparent 60%),var(--panel);position:relative;overflow:hidden}
+.verdict .vt{font:650 clamp(22px,3.4vw,30px)/1.15 var(--f-display);margin:4px 0 6px}
+.steps{display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.step{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:10px 8px;border-radius:10px}
+.step:hover{background:rgba(255,255,255,.025)}
+.step .no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-mono);border:1px solid var(--line2);color:var(--dim)}
+.step.done .no{background:var(--mint);color:#06281c;border-color:transparent} .step.part .no{border-color:var(--amber);color:var(--amber)}
+.step b{font-weight:600} .step span{display:block;font-size:12.5px;color:var(--dim)}
+.feed{display:flex;flex-direction:column;gap:8px} .feed div{padding:10px 12px;border-radius:10px;background:var(--bg2);border-left:3px solid var(--line2);font-size:13.5px}
+.feed .up{border-left-color:var(--mint);color:var(--ink)} .feed .down{border-left-color:var(--rose);color:var(--ink)} .feed .warn{border-left-color:var(--amber);color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin-bottom:8px}
+.q>summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.q>summary::-webkit-details-marker{display:none} .q>summary::after{content:"+";color:var(--dim);font:600 16px var(--f-mono)} .q[open]>summary::after{content:"–"}
+.q .in{padding:0 14px 14px} .q ul{margin:0 0 10px;padding-left:18px;color:var(--ink2);font-size:13.5px}
+.chk{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0} .chk .ev{font-size:12.5px;color:var(--dim);margin-top:2px}
+.chk .seg button{padding:5px 9px;font-size:11.5px}
+.chk .seg button[aria-pressed="true"][data-v="yes"]{color:var(--mint)} .chk .seg button[aria-pressed="true"][data-v="no"]{color:var(--rose)}
+.fig{position:relative;width:100%;min-width:0} .fig svg{display:block;width:100%;height:auto}
+.lgd{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--dim);margin-top:6px} .lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.empty{padding:28px;text-align:center;color:var(--dim);border:1px dashed var(--line2);border-radius:14px}
+.load{display:flex;align-items:center;gap:12px;color:var(--dim)} .load i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--amber);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.back{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--dim);font:600 13px var(--f-body);margin-bottom:4px} .back:hover{color:var(--ink)}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero img{width:52px;height:52px;border-radius:50%;background:var(--panel3)}
+.hero .t{flex:1;min-width:220px}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel3);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+@media (max-width:760px){.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+.phase{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.phase .yr{font:650 clamp(44px,7vw,72px)/.9 var(--f-display);background:linear-gradient(180deg,var(--amber),#b45309);-webkit-background-clip:text;background-clip:text;color:transparent}
+.phase ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:14px;columns:2;column-gap:28px} @media (max-width:640px){.phase{grid-template-columns:1fr;gap:6px}.phase ul{columns:1}}
+.gauge{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--rose),var(--amber),var(--mint));position:relative;margin:10px 0 4px}
+.gauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
+.sticky-filter{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:20;background:rgba(10,12,16,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin:-6px 0 4px}
+@media (max-width:760px){.sticky-filter{position:static;margin:0 0 4px;padding:4px 0 8px}.sticky-filter .fields{grid-template-columns:1fr 1fr;gap:8px}.sticky-filter .fields label.f:first-child{grid-column:1/-1}}
+.pipe{display:flex;flex-wrap:wrap;gap:4px} .pipe button{all:unset;cursor:pointer;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);font:600 11.5px var(--f-body);color:var(--dim)}
+.pipe button[aria-pressed="true"]{background:var(--amber);color:#1a1205;border-color:transparent}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#f5a524" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M7.5 12.5v-2M10.5 12.5v-4M13.5 12.5v-3"/></svg></div>
+    <div class="brand"><b>Satoshi Research</b><span>Fundamentals desk · 2027–2029</span></div>
+    <div class="sp"></div>
+    <span class="chip hide-m" id="dataChip"><i></i><span>No data</span></span>
+    <span class="chip" id="syncChip"><i></i><span>Local</span></span>
+    <button class="iconbtn" id="setBtn" aria-label="Settings and sync"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-v="desk" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span>Desk</span></button>
+    <button role="tab" data-v="sectors" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Sectors</span></button>
+    <button role="tab" data-v="projects" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Projects</span></button>
+    <button role="tab" data-v="market" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M4 15l4.5-4.5 3.5 3.5L20 6"/></svg><span>Market</span></button>
+    <button role="tab" data-v="portfolio" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Portfolio</span></button>
+  </nav>
+  <main id="main"></main>
+  <footer class="faint" style="font-size:12px;margin-top:34px;max-width:80ch">Data: DefiLlama (fees, revenue, TVL), CoinGecko (prices, supply, categories), Binance and Bybit (tradability, charts), alternative.me (Fear &amp; Greed). Scores are rules you can read in every breakdown, not advice. Not a financial advisor.</footer>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+/* ================= SATOSHI RESEARCH · DATA CORE =================
+   Pure data logic shared by the Research app (browser) and the Telegram bot (Node).
+   No DOM. Everything that touches the network goes through get(url). */
+const RCORE = (() => {
+const LL = 'https://api.llama.fi', CG = 'https://api.coingecko.com/api/v3';
+const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const SKIP_ID = /^(tether|usd-coin|dai|first-digital-usd|true-usd|ethena-usde|usds|paypal-usd|usd1-wlfi|usdd|frax|gemini-dollar|binance-usd|euro-coin|tether-gold|pax-gold|wrapped-bitcoin|weth|staked-ether|wrapped-steth|wrapped-eeth|coinbase-wrapped-btc|rocket-pool-eth|renzo-restaked-eth|kelp-dao-restaked-eth|binance-bridged-usdt-bnb-smart-chain|ethena-staked-usde|susds|lombard-staked-btc|solv-btc|wrapped-beacon-eth|mantle-staked-ether|jito-staked-sol|msol|binance-staked-sol|bitcoin-bep2|tbtc|usdtb|usual-usd|ripple-usd|blackrock-usd-institutional-digital-liquidity-fund|ousg|hashnote-usyc|syrupusdc|bfusd|falcon-finance|global-dollar|stasis-eurs|wrapped-solana|wrapped-bnb|bridged-usdc-polygon-pos-bridge|l2-standard-bridged-weth-base)$/;
+const SKIP_SYM = /^(usdt|usdc|dai|fdusd|tusd|usde|usds|pyusd|usd1|usdd|frax|gusd|busd|eurc|xaut|paxg|wbtc|weth|steth|wsteth|weeth|cbbtc|reth|ezeth|rseth|susde|susds|lbtc|solvbtc|wbeth|meth|jitosol|msol|bnsol|btcb|tbtc|clbtc|usdtb|usd0|rlusd|buidl|ousg|usyc|syrupusdc|bfusd|usdf|usdg|eurs|wsol|wbnb)$/;
+
+/* Sectors: the seven from the research framework plus the remaining large ones, so every coin has a home.
+   llama = DefiLlama categories, cg = CoinGecko category names (matched by regex on the category list). */
+const SECTORS = [
+  {id:'payments', name:'Stablecoins & payments', short:'Payments', prio:'High', color:'#36d399',
+    llama:['Payments','CDP','Stablecoin Issuer','Algo-Stables','Partially Algorithmic Stablecoin','Synthetics'], cg:/^payment/i,
+    subs:['Cross-border payments','On-chain settlement','Stablecoin infrastructure','Payment processing','Stablecoin liquidity and yield'],
+    thesis:'Blockchain could become an increasingly important financial settlement layer. Look for businesses and protocols that benefit from actual transaction volume.'},
+  {id:'rwa', name:'Real World Assets (RWA)', short:'RWA', prio:'High', color:'#f5a524',
+    llama:['RWA','RWA Lending'], cg:/real world asset/i,
+    subs:['Tokenized government bonds','Tokenized private credit','Real estate tokenization','Tokenized funds','Institutional collateral'],
+    thesis:'Traditional financial assets moving onto blockchain could create substantial demand for tokenization, custody, settlement and compliance infrastructure.'},
+  {id:'lending', name:'DeFi lending', short:'Lending', prio:'High', color:'#60a5fa',
+    llama:['Lending','Uncollateralized Lending','NFT Lending'], cg:/lending|borrowing/i,
+    subs:['Decentralized lending','Credit markets','Institutional collateral'],
+    thesis:'If more capital and financial activity move on-chain, lending markets capture recurring interest income.'},
+  {id:'dex', name:'Decentralized exchanges', short:'DEXs', prio:'High', color:'#a78bfa',
+    llama:['Dexs','DEX Aggregator','Launchpad'], cg:/decentrali[sz]ed exchange|dex aggregator|automated market maker/i,
+    subs:['Spot DEXs','Aggregators','Launchpads'],
+    thesis:'On-chain trading volume keeps growing; the DEXs with deep liquidity and real fee capture keep the users.'},
+  {id:'perps', name:'Perpetuals & derivatives', short:'Perps', prio:'High', color:'#f472b6',
+    llama:['Derivatives','Options','Perps','Options Vault'], cg:/perpetual|derivative|options/i,
+    subs:['On-chain order books','Perpetual DEX infrastructure','On-chain derivatives'],
+    thesis:'Financial speculation and hedging are persistent activities. Look for platforms with sustainable volume, strong liquidity and defensible distribution.'},
+  {id:'staking', name:'Liquid staking & restaking', short:'Staking', prio:'High', color:'#22d3ee',
+    llama:['Liquid Staking','Restaking','Liquid Restaking','Staking Pool'], cg:/liquid staking|restaking/i,
+    subs:['Liquid staking','Restaking','Staking infrastructure'],
+    thesis:'Staked assets are the base collateral of on-chain finance. Value goes to the providers with the deepest liquidity and integrations.'},
+  {id:'ai', name:'AI × Crypto', short:'AI', prio:'High', color:'#fb7185',
+    llama:['AI Agents','AI'], cg:/artificial intelligence|^ai |ai agent|ai framework/i,
+    subs:['Decentralized compute','AI agent infrastructure','Machine-to-machine payments','Data marketplaces','Verifiable AI and identity'],
+    thesis:'AI creates demand for computing, data, verification and payments. The opportunity is finding where blockchain provides a real advantage over conventional infrastructure.'},
+  {id:'depin', name:'DePIN', short:'DePIN', prio:'Speculative', color:'#4ade80',
+    llama:['DePIN'], cg:/depin|decentrali[sz]ed physical/i,
+    subs:['GPU networks','Wireless','Storage','Mapping and geodata','Energy'],
+    thesis:'Networks that coordinate real-world infrastructure could become interesting if they can compete economically with centralized providers.'},
+  {id:'privacy', name:'Privacy, security & ZK', short:'Privacy/ZK', prio:'Long-term', color:'#94a3b8',
+    llama:['Privacy'], cg:/privacy|zero knowledge|^zk/i,
+    subs:['Zero-knowledge proofs','Confidential transactions','Institutional privacy','Blockchain security','Cross-chain verification'],
+    thesis:'More financial activity on public blockchains creates demand for privacy, security and compliance solutions.'},
+  {id:'prediction', name:'Prediction markets & trading infra', short:'Prediction', prio:'High-growth, competitive', color:'#fbbf24',
+    llama:['Prediction Market','Trading App','Telegram Bot','Bridge Aggregator'], cg:/prediction market/i,
+    subs:['Prediction markets','Market data and analytics','Institutional trading infrastructure'],
+    thesis:'Speculation and hedging persist through every cycle. Back platforms with sustainable volume and distribution, not incentive-driven activity.'},
+  {id:'yield', name:'Yield & structured products', short:'Yield', prio:'Medium', color:'#2dd4bf',
+    llama:['Yield','Yield Aggregator','Basis Trading','Farm','Leveraged Farming','Liquidity manager','Indexes','Insurance'], cg:/yield/i,
+    subs:['Yield tokenization','Basis trading','Vaults'],
+    thesis:'Yield products follow on-chain capital. The winners turn sticky deposits into fees that reach token holders.'},
+  {id:'infra', name:'Base layers & infrastructure', short:'L1/L2/Infra', prio:'Core', color:'#e5e7eb',
+    llama:['Chain','Bridge','Cross Chain Bridge','Oracle','Services','Interface','Wallets','Developer Tools'], cg:/^layer 1\b|^layer 2\b|^oracle\b/i,
+    subs:['Layer 1','Layer 2','Oracles','Interoperability'],
+    thesis:'Blockspace and data are needed by every sector. Value capture depends on fee demand versus token issuance.'},
+];
+const SEC = Object.fromEntries(SECTORS.map(s=>[s.id,s]));
+const LLAMA_TO_SEC = {}; SECTORS.forEach(s=>s.llama.forEach(c=>LLAMA_TO_SEC[c]=s.id));
+
+/* Sector scoring model, exactly the weights of the framework */
+const CRIT = [
+  {id:'tam', n:'Total addressable market', w:.10, auto:false},
+  {id:'adopt', n:'Adoption and usage growth', w:.15, auto:true},
+  {id:'rev', n:'Revenue potential', w:.15, auto:true},
+  {id:'inst', n:'Institutional interest', w:.10, auto:false},
+  {id:'tech', n:'Technological advantage', w:.10, auto:false},
+  {id:'comp', n:'Competitive positioning', w:.10, auto:false},
+  {id:'capture', n:'Token value capture', w:.15, auto:true},
+  {id:'val', n:'Valuation attractiveness', w:.10, auto:true},
+  {id:'reg', n:'Regulatory environment', w:.05, auto:false},
+];
+/* researched starting points for the judgement criteria (Dec 2026); the user overrides them */
+const SEED_DATE = '2026-12-01';
+const SEED_SRC = {"gray": {"t": "Grayscale · 2026 Digital Asset Outlook", "u": "https://research.grayscale.com/reports/2026-digital-asset-outlook-dawn-of-the-institutional-era"}, "genius": {"t": "Stablecoin supply in the GENIUS Act's first year", "u": "https://www.dextools.io/news/genius-act-deadline-missed-stablecoin-market-onchain-july-2026"}, "genrules": {"t": "KBRA · GENIUS Act rulemaking status", "u": "https://www.kbra.com/analytics/products/kfi/insights/how-has-the-genius-act-advanced-the-cause-of-stablecoins-in-banking"}, "cgstable": {"t": "CoinGecko · Stablecoins under GENIUS and MiCA", "u": "https://www.coingecko.com/en/api/reports/institutionalizing-digital-fiat-oct-2026"}, "rwa": {"t": "Tokenized RWA market size (rwa.xyz data)", "u": "https://eco.com/support/en/articles/15254020"}, "rwatsy": {"t": "CryptoSlate · tokenized Treasuries vs $28T market", "u": "https://cryptoslate.com/tokenized-treasuries-skyrocketed-125-creating-a-specific-programmable-cash-loop-that-traditional-banks-are-now-scrambling-to-copy/"}, "clarity": {"t": "Troutman · CLARITY Act fails in the Senate", "u": "https://www.troutman.com/insights/in-the-wake-of-clarity-acts-failure-agencies-move-forward-without-congressional-action-or-certainty/"}, "spaave": {"t": "S&P Global · Aave and DeFi lending", "u": "https://www.spglobal.com/en/research-insights/special-reports/defi-aave-lending-protocol-analysis"}, "loans": {"t": "DeFi active loans, August 2026", "u": "https://www.kucoin.com/news/flash/defi-lending-surpasses-26-1-billion-in-august-2026"}, "cgdex": {"t": "CoinGecko · 2026 CEX & DEX trading report", "u": "https://finance.yahoo.com/news/hyperliquid-dexs-break-top-10-180000904.html"}, "perpshare": {"t": "Castle Labs · perp DEX share 12% (Sept 2026)", "u": "https://forklog.com/en/perp-dex-trading-volume-share-rises-to-12/"}, "hlpeer": {"t": "DefiLlama · Hyperliquid vs the perp DEX field", "u": "https://defillama.com/pro/q4twtf7glc8ivq8"}, "lst": {"t": "SEC staff statement on liquid staking", "u": "https://www.fxstreet.com/amp/cryptocurrencies/news/sec-says-liquid-staking-does-not-constitute-securities-offering-202508060021"}, "lstrestake": {"t": "The Defiant · statement does not cover restaking", "u": "https://thedefiant.io/news/regulation/sec-divison-says-liquid-staking-tokens-not-securities"}, "aipay": {"t": "AI agents pay in USDC, not AI tokens", "u": "https://www.bit.com/knowledge-hub/ai-crypto-tokens"}, "aidrop": {"t": "Agent payment value down 94% (Token Terminal)", "u": "https://cryptobriefing.com/ai-agent-payment-value-drops-94-percent/"}, "depin": {"t": "Messari · State of DePIN 2025", "u": "https://cointelegraph.com/news/depin-revenues-grow-despite-token-losses"}, "amlr": {"t": "EU AMLR bars privacy coins from July 2027", "u": "https://www.bitget.com/news/detail/12560605468636"}, "pm": {"t": "US prediction market volume, October 2026", "u": "https://sigma.world/news/us-prediction-market-volume-reaches-over-120b-in-october/"}, "pmshare": {"t": "DefiLlama · Are prediction markets still hot?", "u": "https://defillama.com/research/spotlight/are-prediction-markets-still-hot"}, "pmstate": {"t": "The Block · state fights over prediction markets", "u": "https://www.theblock.co/news/ecosystems/2025-12-31-prediction-markets-kalshi-polymarket-duopoly-2025-383733"}, "vc": {"t": "Galaxy Research · crypto VC Q3 2026", "u": "https://cryptobriefing.com/crypto-vc-investment-q3-2026-galaxy/"}};
+const SEED = {"payments": {"tam": {"v": 9, "why": "Stablecoin supply grew from $259.7B to $308.1B in the year after the GENIUS Act was signed.", "src": "genius"}, "inst": {"v": 9, "why": "Grayscale lists stablecoin growth after the GENIUS Act as a top-3 theme for 2026; banks and card networks are building products.", "src": "gray"}, "tech": {"v": 6, "why": "Rails work and are proven, but they are increasingly a commodity.", "src": null}, "comp": {"v": 4, "why": "USD stablecoins hold over 99% of supply, and the issuers mostly have no token: little of that profit reaches a coin you can buy.", "src": "cgstable"}, "reg": {"v": 7, "why": "A federal law exists and the OCC final rule takes effect 18 Jan 2027, but most final rules were still missing after the deadline.", "src": "genrules"}}, "rwa": {"tam": {"v": 9, "why": "Tokenized RWAs were about $38.8B on-chain in Sept 2026, against $28 trillion in US Treasuries alone: tiny penetration, huge runway.", "src": "rwa"}, "inst": {"v": 9, "why": "Grayscale calls tokenization an inflection point; BlackRock and Franklin Templeton drive the inflows.", "src": "gray"}, "tech": {"v": 6, "why": "Mostly wrappers on existing chains; the edge is distribution and compliance, not technology.", "src": null}, "comp": {"v": 5, "why": "A handful of TradFi issuers dominate, and most have no token; infrastructure tokens are the indirect play.", "src": "rwatsy"}, "reg": {"v": 5, "why": "The CLARITY Act failed 49-50 in the Senate on 15 Sept 2026, so tokenized securities rely on revocable agency guidance.", "src": "clarity"}}, "lending": {"tam": {"v": 8, "why": "DeFi lending held about $52B of the roughly $90B total DeFi TVL in Sept 2026: the largest DeFi sector.", "src": "spaave"}, "inst": {"v": 7, "why": "Grayscale: \"DeFi accelerates, led by lending\". Aave launched Horizon for institutions borrowing against RWAs.", "src": "gray"}, "tech": {"v": 7, "why": "Battle-tested contracts with years of live stress.", "src": null}, "comp": {"v": 6, "why": "Clear leader (Aave about 48% of active loans in Aug 2026) with Morpho rising: a defensible but contested market.", "src": "loans"}, "reg": {"v": 5, "why": "DeFi treatment in the US stays open after CLARITY stalled.", "src": "clarity"}}, "dex": {"tam": {"v": 8, "why": "DEX share of spot trading doubled from 6.9% to 13.6% between Jan 2024 and Jan 2026.", "src": "cgdex"}, "inst": {"v": 5, "why": "Institutions mostly trade on regulated venues; DEX use is growing but still retail-led.", "src": null}, "tech": {"v": 6, "why": "AMMs are mature; differentiation is liquidity and routing.", "src": null}, "comp": {"v": 4, "why": "Fragmented with constant fee competition and forks.", "src": null}, "reg": {"v": 5, "why": "Unresolved US market-structure law.", "src": "clarity"}}, "perps": {"tam": {"v": 9, "why": "Perp DEXs reached about 12% of all perpetual futures volume by Sept 2026, up from 0.11% in Jan 2023.", "src": "perpshare"}, "inst": {"v": 6, "why": "Grayscale names Hyperliquid among the key assets for 2026.", "src": "gray"}, "tech": {"v": 7, "why": "Fully on-chain order books now match CEX speed.", "src": null}, "comp": {"v": 5, "why": "Hyperliquid leads with about 68% of the perp DEX peer set, but Aster and Lighter are taking share.", "src": "hlpeer"}, "reg": {"v": 4, "why": "Mostly offshore; US access to on-chain perps is unresolved.", "src": "clarity"}}, "staking": {"tam": {"v": 7, "why": "Staking is base collateral for on-chain finance; large but slower growing.", "src": null}, "inst": {"v": 7, "why": "Grayscale expects investors to default to staking; staking ETFs are being filed.", "src": "gray"}, "tech": {"v": 6, "why": "Mature; restaking adds complexity and risk.", "src": null}, "comp": {"v": 5, "why": "Concentrated leaders under fee pressure; staking ETFs may bypass the tokens.", "src": null}, "reg": {"v": 7, "why": "SEC staff said liquid staking is not a securities offering; restaking was explicitly not covered.", "src": "lstrestake"}}, "ai": {"tam": {"v": 8, "why": "AI demand for compute, data and payments is enormous; the crypto-capturable slice is unclear.", "src": null}, "inst": {"v": 6, "why": "Grayscale theme: AI centralization calls for blockchain solutions.", "src": "gray"}, "tech": {"v": 5, "why": "Real advantage over centralized AI is still mostly unproven.", "src": null}, "comp": {"v": 3, "why": "AI agents mostly pay in USDC, not in AI tokens, and agent payment value fell 94% from its peak: value capture is the weak spot.", "src": "aipay"}, "reg": {"v": 6, "why": "No specific crypto-AI regulation in the way.", "src": null}}, "depin": {"tam": {"v": 7, "why": "Real-world infrastructure markets are large if networks compete on cost.", "src": null}, "inst": {"v": 4, "why": "Analysts see no obvious catalyst for new investment.", "src": null}, "tech": {"v": 5, "why": "Works for some niches (wireless, mapping); unproven at scale elsewhere.", "src": null}, "comp": {"v": 4, "why": "Older DePIN tokens are 94-99% under their highs; today's leaders trade at 10-25× revenue with real cash flow.", "src": "depin"}, "reg": {"v": 6, "why": "Mostly telecom and energy rules, not crypto law.", "src": null}}, "privacy": {"tam": {"v": 6, "why": "Needed once institutions transact on public chains, but a niche today.", "src": null}, "inst": {"v": 5, "why": "Grayscale names privacy as a 2026 theme (ZEC, Railgun, Aztec).", "src": "gray"}, "tech": {"v": 7, "why": "Zero-knowledge proofs are a genuine technical moat.", "src": null}, "comp": {"v": 5, "why": "Few serious teams; strong network effects for the leaders.", "src": null}, "reg": {"v": 2, "why": "From July 2027, EU-regulated exchanges and custodians may not support privacy coins.", "src": "amlr"}}, "prediction": {"tam": {"v": 8, "why": "US prediction market volume reached $120.7B in October 2026, up 64% in a month.", "src": "pm"}, "inst": {"v": 6, "why": "Big raises and broker integrations (Polymarket, Robinhood, Coinbase).", "src": "pm"}, "tech": {"v": 6, "why": "Simple products; distribution matters more than tech.", "src": null}, "comp": {"v": 3, "why": "Kalshi and Polymarket have 94.7% of volume and neither has a token: hard to own this sector through a coin.", "src": "pmshare"}, "reg": {"v": 4, "why": "US states keep suing over sports contracts; the CFTC vs state fight is open.", "src": "pmstate"}}, "yield": {"tam": {"v": 6, "why": "Follows on-chain capital; grows with lending and stablecoins.", "src": null}, "inst": {"v": 4, "why": "Little direct institutional interest beyond tokenized funds.", "src": null}, "tech": {"v": 5, "why": "Mostly composition of other protocols.", "src": null}, "comp": {"v": 5, "why": "Products are easy to copy; deposits chase the best rate.", "src": null}, "reg": {"v": 5, "why": "Stablecoin-yield limits in the GENIUS Act and CLARITY drafts weigh on the sector.", "src": null}}, "infra": {"tam": {"v": 8, "why": "Every sector needs blockspace and data.", "src": null}, "inst": {"v": 7, "why": "Grayscale: mainstream adoption will demand next-generation infrastructure.", "src": "gray"}, "tech": {"v": 6, "why": "Many chains with similar performance; few clear moats.", "src": null}, "comp": {"v": 3, "why": "Crowded: dozens of L1s and L2s competing for the same users, with fee compression.", "src": null}, "reg": {"v": 6, "why": "Base-layer tokens are the most likely to be treated as commodities.", "src": null}}};
+
+/* ---------- helpers ---------- */
+const sum = a => a.reduce((x,y)=>x+(+y||0),0);
+const median = a => { const b=a.filter(x=>isFinite(x)).sort((x,y)=>x-y); if(!b.length) return null; const m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2 };
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const ym = t => { const d=new Date(t); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0') };
+
+/* ---------- universe ---------- */
+async function buildUniverse(get, log=()=>{}, cgGap=2600){
+  log('Loading DefiLlama protocols…');
+  const pr = await get(LL+'/lite/protocols2?b=2');
+  const protos = Array.isArray(pr) ? pr : (pr.protocols||[]);
+  const groups = {}, idKey = {};
+  for(const p of protos){
+    const key = p.parentProtocol || ('id:'+p.defillamaId);
+    const G = groups[key] = groups[key] || {key, name: p.parentProtocol ? String(p.parentProtocol).replace(/^parent#/,'').replace(/-/g,' ') : p.name, gecko:null, sym:null, cat:{}, tvl:0, tvlM:0, f:[0,0,0], r:[0,0,0], h:[0,0,0], slug:p.parentProtocol?String(p.parentProtocol).replace(/^parent#/,''):null};
+    if(p.geckoId && !G.gecko) G.gecko=p.geckoId;
+    if(p.symbol && p.symbol!=='-' && !G.sym) G.sym=p.symbol;
+    G.cat[p.category]=(G.cat[p.category]||0)+(p.tvl||0)+1;
+    if(!p.deprecated){ G.tvl+=p.tvl||0; G.tvlM+=p.tvlPrevMonth||0 }
+    idKey[String(p.defillamaId)]=key;
+  }
+  for(const [type,slot] of [['dailyFees','f'],['dailyRevenue','r'],['dailyHoldersRevenue','h']]){
+    log('Loading '+({f:'fees',r:'revenue',h:'holder revenue'})[slot]+'…');
+    let j; try{ j = await get(`${LL}/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true&dataType=${type}`) }catch(e){ log('  '+type+' failed'); continue }
+    for(const e of j.protocols||[]){
+      const key = e.parentProtocol || idKey[String(e.defillamaId)] || ('id:'+e.defillamaId);
+      const G = groups[key] = groups[key] || {key, name:e.displayName||e.name, gecko:null, sym:null, cat:{}, tvl:0, tvlM:0, f:[0,0,0], r:[0,0,0], h:[0,0,0], slug:null};
+      G[slot][0]+=e.total30d||0; G[slot][1]+=e.total60dto30d||0; G[slot][2]+=e.total1y||0;
+      if(!G.slug) G.slug = e.parentProtocol ? String(e.parentProtocol).replace(/^parent#/,'') : e.slug;
+      if(e.category && !Object.keys(G.cat).length) G.cat[e.category]=1;
+    }
+  }
+  log('Loading CoinGecko markets…');
+  const mk=[]; for(const page of [1,2]){ try{ const a=await get(`${CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=${page}&price_change_percentage=7d,30d,1y`); if(Array.isArray(a)) mk.push(...a) }catch(e){ log('  CoinGecko page '+page+' failed') } await sleep(cgGap) }
+  if(!mk.length) throw new Error('CoinGecko markets unavailable');
+  // CoinGecko category membership for sectors that DefiLlama doesn't cover (AI, DePIN, privacy, L1/L2…)
+  const member = {};
+  try{
+    log('Loading CoinGecko categories…');
+    const cats = await get(`${CG}/coins/categories/list`); await sleep(cgGap);
+    const want = {}; for(const s of SECTORS){ const ids=(cats||[]).filter(c=>s.cg.test(c.name)).map(c=>c.category_id); want[s.id]=ids.slice(0,3) }
+    for(const sid of ['ai','depin','privacy','infra','rwa','payments','prediction']){
+      for(const cid of want[sid]||[]){ try{ log('  '+SEC[sid].short+': '+cid); const a=await get(`${CG}/coins/markets?vs_currency=usd&category=${encodeURIComponent(cid)}&order=market_cap_desc&per_page=100&page=1`); for(const c of a||[]) (member[c.id]=member[c.id]||[]).push(sid) }catch(e){} await sleep(cgGap) }
+    }
+  }catch(e){ log('  categories failed') }
+  log('Checking which coins trade on Binance and Bybit…');
+  const ex = {}; const addEx=(b,x)=>{ ex[b]=(ex[b]||'')+(ex[b]&&ex[b].includes(x)?'':x) };
+  try{ const a=await get('https://data-api.binance.vision/api/v3/ticker/price'); for(const t of a||[]) if(t.symbol.endsWith('USDT')) addEx(t.symbol.slice(0,-4),'B') }catch(e){}
+  try{ const a=await get('https://api.bybit.com/v5/market/tickers?category=spot'); for(const t of (a.result||{}).list||[]) if(t.symbol.endsWith('USDT')) addEx(t.symbol.slice(0,-4),'Y') }catch(e){}
+  // map CoinGecko coins to DefiLlama groups
+  const byGecko = {}, byName = {};
+  for(const G of Object.values(groups)){ const tot=G.r[0]+G.f[0]+G.tvl/1e3;
+    if(G.gecko && (!byGecko[G.gecko] || tot>byGecko[G.gecko]._t)){ G._t=tot; byGecko[G.gecko]=G }
+    for(const k of [norm(G.name), norm(G.slug), norm(String(G.name).split(' ')[0])]) if(k.length>=3 && (!byName[k] || tot>byName[k]._t)){ G._t=tot; byName[k]=G } }
+  const projects = [];
+  for(const c of mk){
+    if(!c || SKIP_ID.test(c.id) || SKIP_SYM.test(c.symbol) || !(c.market_cap>0)) continue;
+    const G = byGecko[c.id] || byName[norm(c.id)] || byName[norm(c.name)] || null;
+    let cat=null, sec=null;
+    if(G){ cat=Object.entries(G.cat).sort((a,b)=>b[1]-a[1])[0]; cat=cat&&cat[0]; sec=LLAMA_TO_SEC[cat]||null }
+    if(!sec && member[c.id]) sec=member[c.id][0];
+    const S = c.symbol.toUpperCase();
+    projects.push({id:c.id, s:S, n:c.name, img:c.image||null, sec:sec||'other', cat, rank:c.market_cap_rank, px:c.current_price, mc:c.market_cap, fdv:c.fully_diluted_valuation||(c.max_supply?c.max_supply*c.current_price:null),
+      circ:c.circulating_supply, tot:c.total_supply, max:c.max_supply, vol:c.total_volume, p7:c.price_change_percentage_7d_in_currency, p30:c.price_change_percentage_30d_in_currency, p1y:c.price_change_percentage_1y_in_currency, athc:c.ath_change_percentage,
+      ex:ex[S]||'', tvl:G?G.tvl:null, tvlM:G?G.tvlM:null, f:G?G.f:null, r:G?G.r:null, h:G?G.h:null, slug:G?G.slug:null, ll:G?G.name:null, also:member[c.id]||null});
+  }
+  return {t:new Date().toISOString(), v:1, n:projects.length, projects};
+}
+
+/* ---------- per-project details (lazy, rotated by the bot) ---------- */
+async function revHistory(get, slug){
+  const out = {};
+  for(const [type,slot] of [['dailyFees','f'],['dailyRevenue','r'],['dailyHoldersRevenue','h']]){
+    try{ const j=await get(`${LL}/summary/fees/${encodeURIComponent(slug)}?dataType=${type}&excludeTotalDataChartBreakdown=true`);
+      for(const [ts,v] of j.totalDataChart||[]){ const k=ym(ts*1000); (out[k]=out[k]||{f:0,r:0,h:0})[slot]+=+v||0 } }catch(e){}
+  }
+  const months = Object.keys(out).sort().slice(-25, -1);
+  return months.map(k=>[k, Math.round(out[k].f), Math.round(out[k].r), Math.round(out[k].h)]);
+}
+async function supplyHistory(get, id){
+  const j = await get(`${CG}/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=365&interval=daily`);
+  const mc=j.market_caps||[], px=j.prices||[]; const pts=[];
+  for(let i=0;i<Math.min(mc.length,px.length);i++){ const m=mc[i][1], p=px[i][1]; if(m>0&&p>0) pts.push([mc[i][0], m/p, m]) }
+  if(pts.length<30) return null;
+  const last=pts[pts.length-1], first=pts[0], d90=pts[Math.max(0,pts.length-91)];
+  const span=(last[0]-first[0])/(365*864e5);
+  const g1y = span>0.5 ? Math.pow(last[1]/first[1], 1/span)-1 : null, g90 = Math.pow(last[1]/d90[1], 365/Math.max(1,(last[0]-d90[0])/864e5))-1;
+  const wk = pts.filter((_,i)=>i%7===0 || i===pts.length-1).map(x=>[Math.round(x[0]/864e5), +x[1].toPrecision(5), Math.round(x[2])]);
+  return {g1y, g90, wk};
+}
+
+/* ---------- scoring ---------- */
+function annual(a){ return a ? a[0]*365/30 : 0 }
+function context(projects){
+  const withRev = projects.filter(p=>p.r && p.r[0]>0 && p.fdv>0);
+  const fdvRev = withRev.map(p=>p.fdv/annual(p.r)).sort((a,b)=>a-b);
+  return {fdvRev, med:median(fdvRev)};
+}
+const pctRank = (arr, v) => { if(!arr.length||v==null) return null; let lo=0,hi=arr.length; while(lo<hi){ const m=(lo+hi)>>1; if(arr[m]<v) lo=m+1; else hi=m } return lo/arr.length };
+
+function metrics(p, det){
+  const revA=annual(p.r), feeA=annual(p.f), holdA=annual(p.h);
+  const m = {revA, feeA, holdA,
+    hy: p.mc>0&&holdA>0 ? holdA/p.mc : (p.r?0:null),
+    fdvRev: revA>0&&p.fdv>0 ? p.fdv/revA : null, mcRev: revA>0 ? p.mc/revA : null, pf: feeA>0&&p.fdv>0 ? p.fdv/feeA : null,
+    rg: p.r && p.r[1]>0 ? p.r[0]/p.r[1]-1 : null, fg: p.f && p.f[1]>0 ? p.f[0]/p.f[1]-1 : null,
+    capShare: revA>0 ? holdA/revA : null,
+    float: p.fdv>0 ? Math.min(1,p.mc/p.fdv) : (p.max? Math.min(1,(p.circ||0)/p.max) : null),
+    volMc: p.mc>0 ? (p.vol||0)/p.mc : null,
+    tvlG: p.tvl>0&&p.tvlM>0 ? p.tvl/p.tvlM-1 : null, mcTvl: p.tvl>0 ? p.mc/p.tvl : null,
+    sg: det&&det.sup ? (det.sup.g1y!=null?det.sup.g1y:det.sup.g90) : null,
+  };
+  m.flywheel = m.sg!=null && m.hy!=null ? m.hy - m.sg : null;
+  if(det && det.mon && det.mon.length>=6){ const L=det.mon.slice(-12), rv=L.map(x=>x[2]||0), pos=L.filter(x=>(x[2]||0)>0).length, a=rv.reduce((x,y)=>x+y,0)/L.length, sd=Math.sqrt(rv.reduce((x,y)=>x+(y-a)**2,0)/L.length);
+    m.dur = {months:L.length, pos, cv: a>0?sd/a:null, top: a>0?Math.max(...rv)/(a*L.length):null};
+    const y0=det.mon.slice(-24,-12), y1=det.mon.slice(-12); if(y0.length>=6){ const s0=y0.reduce((x,y)=>x+(y[2]||0),0)/y0.length, s1=y1.reduce((x,y)=>x+(y[2]||0),0)/y1.length; m.yoy = s0>0 ? s1/s0-1 : null } }
+  return m;
+}
+/* Quant score out of 100, every component visible to the user */
+function score(p, ctx, det){
+  const m = metrics(p, det), parts = [], hasRev = m.revA>0;
+  const add=(k,label,pts,max,why)=>parts.push({k,label,pts:Math.max(0,Math.min(max,pts)),max,why});
+  if(hasRev){
+    let vc = m.hy>=0.05?25 : m.hy>=0.03?21 : m.hy>=0.015?16 : m.hy>=0.005?10 : m.hy>0?6 : 2;
+    add('capture','Value capture', vc, 25, m.hy>0 ? `${(m.hy*100).toFixed(1)}% of market cap returned to holders per year` : 'Revenue exists but almost nothing reaches token holders');
+    const L=Math.log10(m.revA); add('revenue','Revenue scale', L>=8.2?20 : L>=7.7?16 : L>=7?11 : L>=6?6 : 2, 20, `$${fmtBig(m.revA)} annualized protocol revenue`);
+    const g = m.yoy!=null ? m.yoy : m.rg; add('growth','Revenue growth', g==null?6 : g>0.3?15 : g>0.1?11 : g>0?8 : g>-0.2?4 : 0, 15, g==null?'No growth data yet':`${g>=0?'+':''}${(g*100).toFixed(0)}% ${m.yoy!=null?'year over year':'vs previous 30 days'}`);
+    const r = pctRank(ctx.fdvRev, m.fdvRev); add('valuation','Valuation', r==null?6 : 15*(1-r), 15, m.fdvRev?`FDV ${m.fdvRev.toFixed(1)}× revenue · cheaper than ${Math.round((1-r)*100)}% of revenue projects`:'—');
+  } else {
+    add('capture','Value capture', 0, 25, 'No protocol revenue on DefiLlama: value capture unproven');
+    add('revenue','Revenue scale', 0, 20, 'No on-chain revenue data');
+    add('growth','Revenue growth', 0, 15, '—'); add('valuation','Valuation', 0, 15, 'Cannot value on revenue: judge on usage instead');
+  }
+  let tk = m.float==null?4 : m.float>=0.9?9 : m.float>=0.7?7 : m.float>=0.5?4 : m.float>=0.3?2 : 0;
+  tk += m.sg==null?3 : m.sg<=0?6 : m.sg<=0.03?5 : m.sg<=0.08?3 : m.sg<=0.15?1 : 0;
+  add('tokenomics','Tokenomics', tk, 15, `${m.float!=null?Math.round(m.float*100)+'% of supply circulating':'float unknown'}${m.sg!=null?` · supply ${m.sg>=0?'+':''}${(m.sg*100).toFixed(1)}%/yr`:' · supply growth not loaded'}`);
+  let du;
+  if(m.dur){ du = m.dur.pos/m.dur.months*6 + (m.dur.cv==null?0 : m.dur.cv<0.4?4 : m.dur.cv<0.8?2 : 0) }
+  else du = hasRev && p.r[2]>0 && p.r[0]>0 ? (p.r[2]/12>p.r[0]*0.4 && p.r[2]/12<p.r[0]*2.5 ? 6 : 3) : 0;
+  add('durability','Durability', du, 10, m.dur?`Revenue in ${m.dur.pos} of the last ${m.dur.months} months${m.dur.cv!=null?` · swings ${m.dur.cv<0.4?'small':m.dur.cv<0.8?'moderate':'large'}`:''}`: hasRev?'Based on 1-year revenue vs last month (open the project for monthly detail)':'No revenue history');
+  const total = parts.reduce((a,x)=>a+x.pts,0);
+  return {total:Math.round(total), out10:Math.round(total)/10, parts, m, hasRev};
+}
+function risk(p, m){
+  const r=[]; const add=(pts,why)=>r.push({pts,why});
+  if(m.float!=null){ if(m.float<0.3) add(3,'Under 30% of supply circulating: heavy future dilution'); else if(m.float<0.5) add(2,'Under half the supply circulating') }
+  if(m.sg!=null){ if(m.sg>0.25) add(3,`Supply grows ${(m.sg*100).toFixed(0)}% a year`); else if(m.sg>0.1) add(2,`Supply grows ${(m.sg*100).toFixed(0)}% a year`) }
+  if(p.mc<1e8) add(2,'Market cap under $100M'); else if(p.mc<3e8) add(1,'Market cap under $300M');
+  if(m.volMc!=null && m.volMc<0.01) add(1,'Thin trading volume');
+  if(!p.ex) add(2,'Not on Binance or Bybit');
+  if(m.rg!=null && m.rg<-0.3) add(1,'Revenue fell over 30% in a month');
+  if(m.dur && m.dur.cv!=null && m.dur.cv>1) add(1,'Revenue is spiky, not recurring');
+  if(m.revA>0 && !(m.hy>0)) add(1,'Revenue does not reach token holders');
+  if(p.athc!=null && p.athc<-90) add(1,'More than 90% under its all-time high');
+  return {total:Math.min(10, r.reduce((a,x)=>a+x.pts,0)), items:r};
+}
+
+/* ---------- sectors ---------- */
+function sectorStats(projects, ctx){
+  const out = {};
+  for(const s of SECTORS){
+    const P = projects.filter(p=>p.sec===s.id), R = P.filter(p=>p.r&&p.r[0]>0);
+    const rev = sum(R.map(p=>p.r[0])), revP = sum(R.map(p=>p.r[1])), hold = sum(P.map(p=>p.h?p.h[0]:0)), fees=sum(P.map(p=>p.f?p.f[0]:0)), feesP=sum(P.map(p=>p.f?p.f[1]:0));
+    const tvl = sum(P.map(p=>p.tvl||0)), tvlM = sum(P.map(p=>p.tvlM||0)), mc = sum(P.map(p=>p.mc));
+    const w = (k) => mc>0 ? sum(P.filter(p=>p[k]!=null).map(p=>p[k]*p.mc))/sum(P.filter(p=>p[k]!=null).map(p=>p.mc)) : null;
+    const fr = median(R.filter(p=>p.fdv>0).map(p=>p.fdv/annual(p.r)));
+    const st = {n:P.length, nRev:R.length, revA:rev*365/30, rg: revP>0?rev/revP-1:null, fg: feesP>0?fees/feesP-1:null, holdA:hold*365/30, capShare: rev>0?hold/rev:null, tvl, tvlG: tvlM>0?tvl/tvlM-1:null, mc, p30:w('p30'), p1y:w('p1y'), fdvRev:fr};
+    // automatic suggestions (1–10) for the data-driven criteria
+    const g = st.tvlG!=null||st.fg!=null ? ((st.tvlG||0)+(st.fg||0))/((st.tvlG!=null)+(st.fg!=null)) : null;
+    st.auto = {
+      adopt: g==null ? null : clamp(Math.round(5.5+g*20),1,10),
+      rev: st.revA>0 ? clamp(Math.round(2*Math.log10(st.revA)-9 + (st.rg||0)*5),1,10) : (P.length?2:null),
+      capture: st.capShare==null ? (P.length?2:null) : clamp(Math.round(2+st.capShare*12),1,10),
+      val: fr==null ? null : clamp(Math.round(5 + Math.log2((ctx.med||fr)/fr)*1.5 - (st.p1y!=null&&st.p1y>100?1:0) + (st.p1y!=null&&st.p1y<-40?1:0)),1,10),
+    };
+    out[s.id]=st;
+  }
+  return out;
+}
+function sectorScore(sid, stats, user){
+  const u = (user&&user[sid]) || {}, seed = SEED[sid]||{}, a = stats[sid]?stats[sid].auto:{};
+  let tot=0, wsum=0; const rows=[];
+  for(const c of CRIT){ let v = u[c.id]; let src='you';
+    if(v==null){ if(c.auto && a[c.id]!=null){ v=a[c.id]; src='data' } else if(seed[c.id]!=null){ v=seed[c.id].v; src='research' } }
+    if(v==null) src='none'; if(v!=null){ tot+=v*c.w; wsum+=c.w } rows.push({...c, v, src, auto:a[c.id], seed:seed[c.id]||null}) }
+  return {score: wsum? tot/wsum : null, rows, coverage:wsum};
+}
+
+/* ---------- market helpers ---------- */
+function structure(K){
+  const piv=(w,kind)=>{ const o=[]; for(let i=w;i<K.length-w;i++){ const v=kind==='l'?K[i].l:K[i].h; let ok=true; for(let j=i-w;j<=i+w&&ok;j++) if(j!==i&&(kind==='l'?K[j].l<v:K[j].h>v)) ok=false; if(ok) o.push(v) } return o.slice(-3) };
+  const R=K.slice(-120), save=K; K=R; const hs=piv(3,'h'), ls=piv(3,'l'); K=save;
+  const hh=hs.length>=2&&hs[hs.length-1]>hs[hs.length-2], hl=ls.length>=2&&ls[ls.length-1]>ls[ls.length-2], lh=hs.length>=2&&hs[hs.length-1]<hs[hs.length-2], ll=ls.length>=2&&ls[ls.length-1]<ls[ls.length-2];
+  const n=R.length, l8=R.slice(-8), r8=Math.max(...l8.map(k=>k.h))/Math.min(...l8.map(k=>k.l))-1, before=n>30?R[n-9].c/R[n-30].c-1:0;
+  const narrow=r8<0.18;
+  if(narrow && before<-0.2) return {phase:'Accumulation', tone:'up', why:`sideways after a ${Math.round(-before*100)}% fall`};
+  if(narrow && before>0.3) return {phase:'Distribution', tone:'down', why:`sideways after a ${Math.round(before*100)}% rise`};
+  if(hh&&hl) return {phase:'Uptrend', tone:'up', why:'higher highs and higher lows'};
+  if(lh&&ll) return {phase:'Downtrend', tone:'down', why:'lower highs and lower lows'};
+  return {phase:'Sideways', tone:'', why:'no clear sequence of highs and lows'};
+}
+function emaLast(a,n){ if(a.length<n) return null; const k=2/(n+1); let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n; for(let i=n;i<a.length;i++) e=a[i]*k+e*(1-k); return e }
+function fmtBig(v){ if(v==null||!isFinite(v)) return '—'; const a=Math.abs(v); return a>=1e12?(v/1e12).toFixed(2)+'T':a>=1e9?(v/1e9).toFixed(2)+'B':a>=1e6?(v/1e6).toFixed(1)+'M':a>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0) }
+
+return {SECTORS, SEC, CRIT, SEED, SEED_SRC, SEED_DATE, LLAMA_TO_SEC, buildUniverse, revHistory, supplyHistory, context, metrics, score, risk, sectorStats, sectorScore, structure, emaLast, annual, median, pctRank, fmtBig, norm, sleep};
+})();
+
+
+/* ================= SATOSHI RESEARCH · APP ================= */
+const $ = id => document.getElementById(id);
+const C = RCORE, SECTORS = C.SECTORS, SEC = C.SEC;
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v,d=0) => v==null||!isFinite(v) ? '—' : Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const big = v => v==null||!isFinite(v) ? '—' : '$'+C.fmtBig(v);
+const usd = v => { if(v==null||!isFinite(v)) return '—'; const a=Math.abs(v); return '$'+(a>=1000?num(v,0):a>=1?num(v,2):a>=0.01?num(v,4):Number(v).toPrecision(3)) };
+const pct = (v,d=0) => v==null||!isFinite(v) ? '—' : (v>=0?'+':'−')+num(Math.abs(v*100),d)+'%';
+const pc = (v,d=0) => v==null||!isFinite(v) ? '—' : num(v*100,d)+'%';
+const xx = v => v==null||!isFinite(v) ? '—' : num(v, v<10?1:0)+'×';
+const cls = v => v==null?'':v>0?'up':v<0?'down':'';
+const today = () => new Date().toISOString().slice(0,10);
+const addDays = (d,n) => { const x=new Date(d+'T00:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10) };
+const dshort = d => { if(!d) return '—'; const x=new Date(String(d).length<=10?d+'T00:00:00Z':d); return x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:x.getUTCFullYear()!==new Date().getUTCFullYear()?'numeric':undefined}) };
+const ago = iso => { if(!iso) return 'never'; const h=(Date.now()-Date.parse(iso))/36e5; return h<1?Math.max(1,Math.round(h*60))+' min ago':h<48?Math.round(h)+' h ago':Math.round(h/24)+' days ago' };
+const LS = { get(k,d=null){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v) }catch(e){ return d } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true }catch(e){ return false } } };
+let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,3200) }
+
+/* ---------- network ---------- */
+async function getJSON(url, ms=30000){
+  const ctl = typeof AbortController!=='undefined' ? new AbortController() : null; const tm = ctl && setTimeout(()=>ctl.abort(), ms);
+  try{ const r = await fetch(url, ctl?{signal:ctl.signal}:{}); if(!r.ok){ const e=new Error('HTTP '+r.status); e.status=r.status; throw e } return await r.json() }
+  finally{ tm && clearTimeout(tm) }
+}
+// CoinGecko's free tier allows a handful of calls a minute: everything per-coin goes through this queue
+const FAST = /[?&]fast\b/.test(location.search), CG_GAP = FAST?0:2600;
+const cgq = {last:0, chain:Promise.resolve()};
+function cgGet(url){ const run = async () => { for(let a=0;a<3;a++){ const wait=cgq.last+CG_GAP-Date.now(); if(wait>0) await C.sleep(wait); cgq.last=Date.now(); try{ return await getJSON(url) }catch(e){ if(e.status===429){ await C.sleep(20000*(a+1)); continue } throw e } } throw new Error('CoinGecko busy') };
+  const p = cgq.chain.then(run, run); cgq.chain = p.catch(()=>{}); return p }
+const smartGet = url => url.includes('coingecko.com') ? cgGet(url) : getJSON(url);
+
+/* ---------- state ---------- */
+const DEF = () => ({v:1, sec:{}, proj:{}, macro:{}, limits:{u:0, core:60, growth:30, spec:10, maxProj:10, maxSpec:3, maxSec:30}, block:{}, meta:{}});
+let R = Object.assign(DEF(), LS.get('sr-doc', {}));
+let U = LS.get('sr-universe', null);          // universe {t, projects}
+let DET = LS.get('sr-det', {});               // per-project details {id:{t, mon, sup}}
+let EXT = {reactor:null, onchain:null, fund:null}; // read-only files from the shared gist
+let MK = LS.get('sr-market', null);           // market intelligence cache
+let CTX = null, STATS = null, SCORES = {};
+const BUILD = {busy:false, log:[]};
+const saveDoc = () => { LS.set('sr-doc', R) };
+const saveDet = () => { const keys=Object.keys(DET); if(keys.length>160){ keys.sort((a,b)=>(DET[a].t||0)-(DET[b].t||0)).slice(0,keys.length-160).forEach(k=>delete DET[k]) } LS.set('sr-det', DET) };
+function touch(obj){ obj.u=Date.now(); return obj }
+function commit(){ saveDoc(); schedulePush() }
+const P_ = id => { const x = R.proj[id] = R.proj[id] || {u:0}; const p = U && U.projects.find(q=>q.id===id); if(p){ x.sym=p.s; x.n=p.n; x.sec=p.sec; const S=SCORES[id]; if(S){ x.score=S.total; x.risk=S.risk.total; x.conv=+S.conv.toFixed(1) } } return x };
+const S_ = sid => (R.sec[sid] = R.sec[sid] || {u:0});
+const isBlocked = p => { const b=R.block[p.s]; return b && b.on };
+// defaults for the two coins Nyko called out
+if(!R.meta.seeded){ R.block.ASTER={on:true,u:1}; R.block.WLFI={on:true,u:1}; R.meta.seeded=true; saveDoc() }
+
+function recompute(){
+  if(!U || !U.projects) return;
+  const dets = mergedDet();
+  CTX = C.context(U.projects); STATS = C.sectorStats(U.projects.filter(p=>!isBlocked(p)), CTX); SCORES = {};
+  for(const p of U.projects){ const sc=C.score(p, CTX, dets[p.id]); const rk=C.risk(p, sc.m); const q=R.proj[p.id]&&R.proj[p.id].qual; let conv=sc.total/10;
+    if(q){ const vals=['comp','tech','team','inst'].map(k=>q[k]).filter(v=>v!=null); if(vals.length) conv = 0.7*conv + 0.3*(vals.reduce((a,b)=>a+b,0)/vals.length) }
+    SCORES[p.id]={...sc, risk:rk, conv} }
+}
+function mergedDet(){ const out={...((EXT.fund&&EXT.fund.det)||{})}; for(const [k,v] of Object.entries(DET)) if(!out[k] || (v.t||0)>(out[k].t||0)) out[k]=v; return out }
+const proj = id => U && U.projects.find(p=>p.id===id);
+const projBySym = s => U && U.projects.filter(p=>p.s===s).sort((a,b)=>b.mc-a.mc)[0];
+
+/* ---------- data loading ---------- */
+function setDataChip(){
+  const c=$('dataChip'); const k=x=>{ c.classList.remove('ok','warn','err'); c.classList.add(x) }; if(!U){ k('warn'); c.lastElementChild.textContent='No data yet'; return }
+  const h=(Date.now()-Date.parse(U.t))/36e5; k(h<30?'ok':'warn'); c.lastElementChild.textContent=`${U.projects.length} projects · ${ago(U.t)}${U.src==='bot'?' · bot':''}`;
+}
+async function ensureUniverse(force){
+  // 1) the bot's daily file in the gist, 2) local cache, 3) build it here
+  const f = EXT.fund;
+  if(!force && f && f.u && (!U || Date.parse(f.u.t) > Date.parse(U.t))){ U = {...f.u, src:'bot'}; LS.set('sr-universe', U) || slimCache(); recompute(); setDataChip(); return }
+  if(!force && U && (Date.now()-Date.parse(U.t)) < 26*3600e3) return;
+  if(BUILD.busy) return; BUILD.busy=true; BUILD.log=[]; render();
+  try{
+    const u = await C.buildUniverse(smartGet, m=>{ BUILD.log.push(m); const el=$('buildLog'); if(el) el.textContent=m }, FAST?0:1200);
+    U = {...u, src:'app'}; if(!LS.set('sr-universe', U)) slimCache(); recompute(); toast(`Loaded ${U.projects.length} projects`);
+  }catch(e){ BUILD.err = 'Could not load market data: '+e.message+'. Check your connection and try again.' }
+  BUILD.busy=false; setDataChip(); render();
+}
+function slimCache(){ try{ localStorage.removeItem('sr-market'); LS.set('sr-universe', U) }catch(e){} }
+const detBusy = {};
+async function ensureDetails(p, quiet){
+  const d = mergedDet()[p.id];
+  if(d && d.mon!==undefined && d.sup!==undefined && Date.now()-(d.t||0) < 3*864e5) return d;
+  if(detBusy[p.id]) return detBusy[p.id];
+  detBusy[p.id] = (async()=>{
+    const out = {t:Date.now(), mon: d&&d.mon||null, sup: d&&d.sup||null};
+    if(p.slug){ try{ out.mon = await C.revHistory(getJSON, p.slug) }catch(e){} } else out.mon = out.mon||[];
+    try{ out.sup = await C.supplyHistory(cgGet, p.id) }catch(e){ if(!out.sup) out.sup=null }
+    DET[p.id] = out; saveDet(); recompute(); delete detBusy[p.id]; if(!quiet) render(); return out;
+  })();
+  return detBusy[p.id];
+}
+
+/* ---------- market intelligence ---------- */
+async function ensureMarket(force){
+  if(!force && MK && Date.now()-MK.t < 30*60e3) return; if(ensureMarket.busy) return; ensureMarket.busy=true;
+  const out = {t:Date.now()}; const bn='https://data-api.binance.vision/api/v3/klines?interval=1w&limit=300&symbol=';
+  const kl = a => a.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
+  await Promise.allSettled([
+    getJSON(bn+'BTCUSDT').then(a=>out.btc=kl(a)), getJSON(bn+'ETHUSDT').then(a=>out.eth=kl(a)), getJSON(bn+'ETHBTC').then(a=>out.ethbtc=kl(a)),
+    getJSON('https://stablecoins.llama.fi/stablecoincharts/all').then(a=>{ out.stable=a.filter((_,i)=>i%7===0||i===a.length-1).slice(-110).map(x=>[+x.date*1000, (x.totalCirculatingUSD||{}).peggedUSD||0]) }),
+    getJSON('https://api.alternative.me/fng/?limit=60').then(j=>out.fng=j.data.map(x=>+x.value)),
+    getJSON('https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=90').then(a=>out.fBtc=a.map(x=>+x.fundingRate)),
+    getJSON('https://fapi.binance.com/fapi/v1/fundingRate?symbol=ETHUSDT&limit=90').then(a=>out.fEth=a.map(x=>+x.fundingRate)),
+    cgGet('https://api.coingecko.com/api/v3/global').then(j=>out.glob=j.data),
+  ]);
+  // light version for the cache (weekly candles are re-fetched every 30 min anyway)
+  MK = out; LS.set('sr-market', {...out, btc:out.btc&&out.btc.slice(-210), eth:out.eth&&out.eth.slice(-210), ethbtc:out.ethbtc&&out.ethbtc.slice(-60)});
+  ensureMarket.busy=false; render();
+}
+function marketRead(){
+  if(!MK) return null; const r={sig:[]};
+  const trend = (K,name) => { if(!K||K.length<60) return null; const c=K.map(k=>k.c), p=c[c.length-1], e21=C.emaLast(c,21), w200=c.length>=200?c.slice(-200).reduce((a,b)=>a+b,0)/200:null, st=C.structure(K);
+    return {name, p, e21, w200, above21:p>e21, st, x200:w200?p/w200:null} };
+  r.btc=trend(MK.btc,'BTC'); r.eth=trend(MK.eth,'ETH'); r.eb=trend(MK.ethbtc,'ETH/BTC');
+  if(MK.stable&&MK.stable.length>14){ const s=MK.stable, n=s.length, now=s[n-1][1]; r.st={now, g30: now/s[Math.max(0,n-5)][1]-1, g90: now/s[Math.max(0,n-14)][1]-1} }
+  if(MK.fng) r.fng={now:MK.fng[0], avg:MK.fng.slice(0,30).reduce((a,b)=>a+b,0)/Math.min(30,MK.fng.length)};
+  if(MK.fBtc) r.fund={btc:MK.fBtc.slice(-90).reduce((a,b)=>a+b,0)/MK.fBtc.slice(-90).length, eth:MK.fEth?MK.fEth.slice(-90).reduce((a,b)=>a+b,0)/MK.fEth.slice(-90).length:null};
+  if(MK.glob) r.dom={btc:MK.glob.market_cap_percentage&&MK.glob.market_cap_percentage.btc, total:MK.glob.total_market_cap&&MK.glob.total_market_cap.usd};
+  if(U){ const btc=U.projects.find(p=>p.id==='bitcoin'), alts=U.projects.filter(p=>!['bitcoin','ethereum'].includes(p.id)&&p.rank&&p.rank<=120).slice(0,100);
+    if(btc && alts.length>20){ r.breadth={n:alts.length, beat30: alts.filter(p=>p.p30>btc.p30).length/alts.length, beat1y: alts.filter(p=>p.p1y!=null&&btc.p1y!=null&&p.p1y>btc.p1y).length/alts.filter(p=>p.p1y!=null).length, up30: alts.filter(p=>p.p30>0).length/alts.length, med1y: C.median(alts.map(p=>p.p1y).filter(v=>v!=null))} } }
+  const oc = EXT.onchain && EXT.onchain.last; if(oc) r.oc=oc;
+  // risk environment: is capital flowing into crypto?
+  let on=0, max=0; const S=(ok,w,txt,tone)=>{ max+=w; if(ok) on+=w; r.sig.push({tone:tone|| (ok?'up':'down'), txt}) };
+  if(r.btc) S(r.btc.above21, 2, `BTC ${r.btc.above21?'above':'below'} its 21-week EMA · weekly structure: ${r.btc.st.phase.toLowerCase()} (${r.btc.st.why})`);
+  if(r.eth) S(r.eth.above21, 2, `ETH ${r.eth.above21?'above':'below'} its 21-week EMA · ${r.eth.st.phase.toLowerCase()}`);
+  if(r.eb) S(r.eb.above21, 1, `ETH/BTC ${r.eb.above21?'trending up: capital rotating out of BTC':'trending down: BTC still leads, alts lag'}`);
+  if(r.st) S(r.st.g30>0.005, 2, `Stablecoin supply ${pct(r.st.g30,1)} in 30 days: ${r.st.g30>0.005?'new dollars entering crypto':'no fresh liquidity'}`);
+  if(r.fund) S(r.fund.btc<0.0003, 1, `BTC funding ${(r.fund.btc*100).toFixed(4)}% per 8h over 30 days: ${r.fund.btc>=0.0003?'overheated leverage':'no leverage froth'}`, r.fund.btc>=0.0003?'down':'');
+  r.risk = max ? on/max : null;
+  // entry attractiveness: are prices cheap?
+  let at=0, am=0; const A=(v,w)=>{ if(v==null) return; am+=w; at+=w*Math.max(0,Math.min(1,v)) };
+  if(r.fng) A((60-r.fng.avg)/40, 2);
+  if(r.oc && r.oc.z!=null) A((3-r.oc.z)/3, 3);
+  if(r.btc && r.btc.x200) A((2.5-r.btc.x200)/1.7, 2);
+  if(r.breadth && r.breadth.med1y!=null) A((-r.breadth.med1y/100+0.2)/0.9, 1);
+  r.attr = am ? at/am : null;
+  const on_ = r.risk!=null && r.risk>=0.55, cheap = r.attr!=null && r.attr>=0.5;
+  r.verdict = r.risk==null ? null : on_&&cheap ? {t:'Build positions', tone:'up', why:'Liquidity is coming in and prices are still reasonable: the best window to add to shortlisted projects.'}
+    : on_ ? {t:'Hold and be selective', tone:'warn', why:'Risk-on, but much is priced in. Only add where a project is cheap against its own history and peers.'}
+    : cheap ? {t:'Accumulate slowly', tone:'warn', why:'Risk-off, but prices are attractive. Build positions in steps at your levels, keep dry powder.'}
+    : {t:'Wait and protect', tone:'down', why:'Risk-off and not cheap. Research now, buy later. Strong projects with temporary bad sentiment are the exception.'};
+  return r;
+}
+
+/* ---------- sync (shares the Reactor's private gist) ---------- */
+const SYNC_K='satoshi-research-sync', F_RES='satoshi-research.json', F_REACT='satoshi-reactor.json', F_OC='satoshi-onchain.json', F_FUND='satoshi-fundamentals.json';
+let sync = LS.get(SYNC_K, null);
+const gh = (path,opt={},token) => fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+(token||sync.token),...(opt.body?{'Content-Type':'application/json'}:{})}}).then(async r=>{ if(!r.ok){ const e=new Error('GitHub '+r.status); e.status=r.status; throw e } return r.json() });
+function syncChip(kind, txt){ const c=$('syncChip'); c.className='chip '+kind; c.lastElementChild.textContent=txt }
+function mergeDoc(a,b){
+  const out=DEF(); const mm=(x,y)=>{ const o={...(x||{})}; for(const [k,v] of Object.entries(y||{})) if(!o[k] || (v&&v.u||0)>(o[k].u||0)) o[k]=v; return o };
+  out.sec=mm(a.sec,b.sec); out.proj=mm(a.proj,b.proj); out.block=mm(a.block,b.block);
+  out.macro=(a.macro&&a.macro.u||0)>=(b.macro&&b.macro.u||0)?(a.macro||{}):(b.macro||{}); out.limits=(a.limits&&a.limits.u||0)>=(b.limits&&b.limits.u||0)?a.limits:b.limits;
+  out.meta={...(b.meta||{}),...(a.meta||{})}; return out;
+}
+async function fileContent(g, name){ const f=g.files&&g.files[name]; if(!f) return null; if(f.truncated && f.raw_url){ try{ return await (await fetch(f.raw_url,{cache:'no-store'})).text() }catch(e){ return null } } return f.content }
+let pushT, syncing=false, again=false;
+function schedulePush(){ if(!sync) return; clearTimeout(pushT); pushT=setTimeout(runSync, 1500) }
+async function runSync(){
+  if(!sync) return; if(syncing){ again=true; return } syncing=true; syncChip('warn','Syncing…');
+  try{
+    const g = await gh('/gists/'+sync.gist);
+    const parse = async n => { const c=await fileContent(g,n); try{ return c?JSON.parse(c):null }catch(e){ return null } };
+    const [res, rea, oc, fund] = await Promise.all([parse(F_RES), parse(F_REACT), parse(F_OC), parse(F_FUND)]);
+    EXT.reactor=rea; EXT.onchain=oc; EXT.fund=fund;
+    const m = res ? mergeDoc(R, res) : R; R = m;
+    R.meta = {...R.meta, url: /^https:/.test(location.protocol) && !/claude|anthropic/.test(location.host) ? location.origin+location.pathname : (R.meta.url||null)};
+    saveDoc();
+    const body = JSON.stringify(R);
+    if(!res || JSON.stringify(res)!==body) await gh('/gists/'+sync.gist,{method:'PATCH',body:JSON.stringify({files:{[F_RES]:{content:body}}})});
+    syncChip('ok','Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    if(fund) await ensureUniverse(false); else recompute();
+    render();
+  }catch(e){ syncChip('err', e.status===401?'Token rejected':'Sync offline') }
+  syncing=false; if(again){ again=false; runSync() }
+}
+async function connect(token){
+  const msg=$('syncMsg'); if(msg) msg.textContent='Connecting…';
+  try{
+    let id=null;
+    for(let page=1;page<=5&&!id;page++){ const list=await gh('/gists?per_page=100&page='+page,{},token); const f=list.find(g=>g.files&&(g.files[F_REACT]||g.files[F_RES])); if(f) id=f.id; if(list.length<100) break }
+    if(!id){ const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Satoshi Research (synced)',public:false,files:{[F_RES]:{content:JSON.stringify(R)}}})},token); id=g.id }
+    sync={token,gist:id}; LS.set(SYNC_K,sync); await runSync(); toast('Connected to your Reactor data'); render();
+  }catch(e){ if(msg) msg.textContent=(e.status===401||e.status===403)?'GitHub refused that token. Use the same token as in the Reactor (gist permission).':'Could not reach GitHub.' }
+}
+
+/* ---------- UI atoms ---------- */
+function ring(v10, size=64, color, label){
+  const r=size/2-5, c=2*Math.PI*r, f=v10==null?0:Math.max(0,Math.min(1,v10/10)), col=color|| (v10>=7?'var(--mint)':v10>=5?'var(--amber)':'var(--rose)');
+  return `<div class="ring" style="width:${size}px;height:${size}px;--rs:${Math.round(size*0.32)}px" role="img" aria-label="${label||'Score'} ${v10==null?'not available':num(v10,1)+' out of 10'}"><svg viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*f} ${c}"/></svg><div><b>${v10==null?'–':num(v10,1)}</b>${label&&size>=60?`<small>${esc(label)}</small>`:''}</div></div>`;
+}
+const riskTag = r => `<span class="tag ${r>=6?'down':r>=3?'warn':'up'}" title="Risk score, higher is riskier">risk ${r}</span>`;
+const secTag = sid => { const s=SEC[sid]; return s?`<span class="tag"><span class="sw" style="background:${s.color}"></span>${esc(s.short)}</span>`:`<span class="tag">Other</span>` };
+const STATUSES = [['watch','Watch'],['research','Research'],['shortlist','Shortlist'],['buyzone','Buy zone'],['owned','Owned'],['exit','Exit'],['rejected','Rejected']];
+const stTag = st => st ? `<span class="st ${st}">${esc((STATUSES.find(x=>x[0]===st)||[0,st])[1])}</span>` : '';
+const loading = t => `<div class="load"><i></i><span>${esc(t)}</span></div>`;
+
+/* SVG charts: no library, crisp at any width */
+function lineChart(series, {h=180, fmt=v=>C.fmtBig(v), log=false, xfmt, zero=false}={}){
+  const W=640, H=h, pl=8, pr=58, pt=10, pb=22; const all=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>isFinite(v)&&(!log||v>0)); if(all.length<2) return '<div class="empty">Not enough data yet</div>';
+  const xs=series.flatMap(s=>s.pts.map(p=>p[0])); const x0=Math.min(...xs), x1=Math.max(...xs); let y0=Math.min(...all), y1=Math.max(...all); if(zero){ y0=Math.min(0,y0); y1=Math.max(0,y1) } if(y0===y1){ y0*=0.9; y1*=1.1||1 }
+  const T=v=>log?Math.log(v):v, ty0=T(y0), ty1=T(y1); const X=t=>pl+(t-x0)/(x1-x0||1)*(W-pl-pr), Y=v=>pt+(1-(T(v)-ty0)/(ty1-ty0||1))*(H-pt-pb);
+  let g=''; for(let i=0;i<=3;i++){ const v=log?Math.exp(ty0+(ty1-ty0)*i/3):y0+(y1-y0)*i/3, y=Y(v); g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${W-pr+6}" y="${y+4}" fill="#8a93a6" font-size="11" font-family="JetBrains Mono,monospace">${esc(fmt(v))}</text>` }
+  const xf=xfmt||(t=>new Date(t).toLocaleDateString('en-GB',{month:'short',year:'2-digit'})); for(const f of [0,0.5,1]){ const t=x0+(x1-x0)*f; g+=`<text x="${Math.min(W-pr-30,Math.max(pl,X(t)-22))}" y="${H-5}" fill="#5b6476" font-size="11" font-family="JetBrains Mono,monospace">${esc(xf(t))}</text>` }
+  if(zero&&y0<0) g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/>`;
+  const paths=series.map(s=>{ const d=s.pts.filter(p=>isFinite(p[1])&&(!log||p[1]>0)).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(''); return (s.fill?`<path d="${d}L${X(s.pts[s.pts.length-1][0])} ${H-pb}L${X(s.pts[0][0])} ${H-pb}Z" fill="${s.color}" opacity=".08"/>`:'')+`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||2}" stroke-linejoin="round" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>` }).join('');
+  return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.name).join(', '))} chart">${g}${paths}</svg></div>${series.length>1?`<div class="lgd">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`:''}`;
+}
+function barChart(rows, keys, {h=190, fmt=v=>'$'+C.fmtBig(v)}={}){ // rows: [[label, v1, v2, v3]], keys: [{name,color,i}]
+  if(!rows.length) return '<div class="empty">No revenue history on DefiLlama</div>';
+  const W=640, H=h, pl=6, pr=54, pt=8, pb=22, n=rows.length, max=Math.max(1,...rows.flatMap(r=>keys.map(k=>r[k.i]||0)));
+  const bw=(W-pl-pr)/n, Y=v=>pt+(1-v/max)*(H-pt-pb); let g='';
+  for(let i=0;i<=2;i++){ const v=max*i/2, y=Y(v); g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${W-pr+6}" y="${y+4}" fill="#8a93a6" font-size="11" font-family="JetBrains Mono,monospace">${esc(fmt(v))}</text>` }
+  rows.forEach((r,i)=>{ const x=pl+i*bw; keys.forEach((k,j)=>{ const v=r[k.i]||0, w=bw*(j===0?0.8:j===1?0.56:0.32), xx=x+(bw-w)/2; g+=`<rect x="${xx.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,H-pb-Y(v)).toFixed(1)}" rx="1.5" fill="${k.color}" opacity="${j===0?.35:.95}"><title>${esc(r[0])} ${esc(k.name)}: ${esc(fmt(v))}</title></rect>` });
+    if(i%Math.ceil(n/6)===0) g+=`<text x="${x+2}" y="${H-5}" fill="#5b6476" font-size="11" font-family="JetBrains Mono,monospace">${esc(r[0].slice(2).replace('-','/'))}</text>` });
+  return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly ${esc(keys.map(k=>k.name).join(', '))}">${g}</svg></div><div class="lgd">${keys.map(k=>`<span><i style="background:${k.color}"></i>${esc(k.name)}</span>`).join('')}</div>`;
+}
+
+/* ---------- DESK ---------- */
+function phaseOf(){
+  const y=new Date().getUTCFullYear();
+  const P={2027:['Discovery and positioning','Identify sectors with accelerating adoption','Research early-stage and established protocols','Track VC funding and institutional partnerships','Build a shortlist of 20–30 projects','Identify attractive entry valuations'],
+    2028:['Expansion and capital allocation','Track revenue and adoption growth','Identify market-share winners','Compare valuations against growth','Reduce exposure where fundamentals deteriorate','Monitor new emerging sectors'],
+    2029:['Maturity and reassessment','Reassess the original theses','Evaluate actual token value capture','Take profits where valuations become excessive','Look for the next generation of technologies','Never hold a token just because it once was a good investment']};
+  const k = y<2027?2027:y>2029?2029:y; return {y:k, pre:y<2027, t:P[k][0], items:P[k].slice(1)};
+}
+function processSteps(){
+  const mine = Object.values(R.sec).filter(s=>s.scores&&Object.keys(s.scores).length>=3).length;
+  const P = Object.entries(R.proj).filter(([id,x])=>x.status&&x.status!=='rejected');
+  const thesis = P.filter(([,x])=>x.why&&x.inval).length, short=P.filter(([,x])=>['shortlist','buyzone','owned'].includes(x.status));
+  const vc = P.filter(([,x])=>x.vc&&Object.keys(x.vc).length>=4).length, tk=P.filter(([,x])=>x.tk&&(x.tk.unlock12!=null||x.tk.insider!=null)).length;
+  const macro = R.macro&&R.macro.u&&Date.now()-R.macro.u<45*864e5, due = P.filter(([,x])=>x.review&&x.review<=today()).length;
+  const top = topSectors().slice(0,4).map(x=>x.sid); const perTop = top.map(sid=>P.filter(([id])=>{ const p=proj(id); return p&&p.sec===sid }).length);
+  const S=(n,t,d,state,go)=>({n,t,d,state,go});
+  return [
+    S(1,'Macro research','Liquidity, rates, regulation, institutional capital', macro?'done':MK?'part':'', 'market'),
+    S(2,'Sector discovery','12 sectors mapped with live revenue, TVL and performance', U?'done':'', 'sectors'),
+    S(3,'Sector ranking','Score the judgement criteria yourself', mine>=6?'done':mine?'part':'', 'sectors'),
+    S(4,'Project discovery','5–10 strongest projects in each top sector', perTop.length&&perTop.every(n=>n>=3)?'done':perTop.some(n=>n)?'part':'', 'projects'),
+    S(5,'Fundamental analysis','Users, revenue, adoption, competition', P.length>=5&&vc>=3?'done':P.length?'part':'', 'projects'),
+    S(6,'Token analysis','FDV, unlocks, inflation, value accrual', tk>=3?'done':tk?'part':'', 'projects'),
+    S(7,'Valuation','Against peers and the project\'s own history', P.length>=3?'part':'', 'projects'),
+    S(8,'Technical and on-chain','Entries in the Reactor (Nyko analysis)', short.length&&R.meta.reactorOpened?'done':'', 'market'),
+    S(9,'Investment thesis','Why buy, what invalidates it, when to sell', short.length&&thesis>=short.length?'done':thesis?'part':'', 'projects'),
+    S(10,'Continuous monitoring','Monthly review, deeper every quarter', P.length&&!due?'done':due?'part':'', 'desk'),
+  ];
+}
+function topSectors(){ if(!STATS) return []; return SECTORS.map(s=>({sid:s.id, ...C.sectorScore(s.id, STATS, scoresOf())})).sort((a,b)=>(b.score||0)-(a.score||0)) }
+const scoresOf = () => Object.fromEntries(Object.entries(R.sec).map(([k,v])=>[k,v.scores||{}]));
+function signals(){
+  if(!U) return []; const out=[]; const watched = Object.entries(R.proj).filter(([,x])=>x.status&&!['rejected','exit'].includes(x.status)).map(([id])=>proj(id)).filter(Boolean);
+  for(const p of watched){ const sc=SCORES[p.id]; if(!sc) continue; const m=sc.m;
+    if(m.rg!=null && m.rg>0.3) out.push({tone:'up', t:`${p.s}: revenue ${pct(m.rg)} vs the previous 30 days`});
+    if(m.rg!=null && m.rg<-0.3) out.push({tone:'down', t:`${p.s}: revenue ${pct(m.rg)} in a month. Check if your thesis still holds.`});
+    if(m.rg!=null && m.rg>0.1 && p.p30<-15) out.push({tone:'up', t:`${p.s}: revenue up, price ${pct(p.p30/100)} in 30 days. Fundamentals and price diverge.`});
+    if(m.sg!=null && m.sg>0.15) out.push({tone:'warn', t:`${p.s}: supply growing ${pc(m.sg)} a year. Dilution eats the buybacks.`});
+    if(m.flywheel!=null && m.flywheel>0.02) out.push({tone:'up', t:`${p.s}: positive flywheel, buybacks beat new supply by ${pc(m.flywheel,1)} a year.`});
+  }
+  const ts=topSectors(); if(ts[0]) out.push({tone:'', t:`Top-ranked sector: ${SEC[ts[0].sid].name} (${num(ts[0].score,1)}/10).`});
+  return out.slice(0,10);
+}
+function vDesk(){
+  const ph=phaseOf(), mr=marketRead(), steps=processSteps(), due=Object.entries(R.proj).filter(([,x])=>x.review&&x.review<=today()&&!['rejected','exit'].includes(x.status));
+  const shortl=Object.entries(R.proj).filter(([,x])=>['shortlist','buyzone','owned'].includes(x.status)).map(([id,x])=>({p:proj(id),x})).filter(o=>o.p).sort((a,b)=>(SCORES[b.p.id]?.conv||0)-(SCORES[a.p.id]?.conv||0));
+  const vc = mr&&mr.verdict ? (mr.verdict.tone==='up'?'var(--mint)':mr.verdict.tone==='down'?'var(--rose)':'var(--amber)') : 'var(--line2)';
+  return `
+  <section class="panel phase"><div class="yr">${ph.y}</div><div><div class="kicker">${ph.pre?'Preparing for':'Research horizon'} ${ph.y}</div><h2 style="margin-top:4px">${esc(ph.t)}</h2><ul>${ph.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div></section>
+  ${!U?buildCard():''}
+  <div class="grid2">
+    <section class="verdict" style="--vc:${vc}"><div class="kicker">Market · when to buy</div>${mr&&mr.verdict?`<div class="vt">${esc(mr.verdict.t)}</div><p class="dim" style="margin:0">${esc(mr.verdict.why)}</p>
+      <div class="row" style="margin-top:12px;gap:16px"><span class="dim">Risk environment <b class="${mr.risk>=0.55?'up':'down'}">${mr.risk>=0.55?'risk-on':'risk-off'}</b></span><span class="dim">Prices <b class="${mr.attr>=0.5?'up':'warnc'}">${mr.attr>=0.5?'attractive':'stretched'}</b></span><button class="link" data-go="market">Details →</button></div>`:loading('Reading BTC, ETH, liquidity and sentiment…')}</section>
+    <section class="panel"><div class="kicker">Your research</div>
+      <div class="kpis" style="margin-top:10px">
+        <div class="kpi"><div class="k">Sectors scored</div><div class="v">${Object.values(R.sec).filter(s=>s.scores&&Object.keys(s.scores).length>=3).length}/12</div></div>
+        <div class="kpi"><div class="k">Shortlist</div><div class="v">${shortl.length}</div><div class="n">framework: 20–30 by end of 2027</div></div>
+        <div class="kpi"><div class="k">Reviews due</div><div class="v ${due.length?'warnc':''}">${due.length}</div></div>
+      </div></section>
+  </div>
+  <div class="grid2">
+    <section class="panel"><h2>Research process</h2><p class="sub">The 10 steps from the framework. Each one turns green from what you have actually done.</p>
+      <div class="steps">${steps.map(s=>`<div class="step ${s.state}"><div class="no">${s.state==='done'?'✓':s.n}</div><div><b>${esc(s.t)}</b><span>${esc(s.d)}</span></div><button class="btn ghost sm" data-go="${s.go}">Open</button></div>`).join('')}</div></section>
+    <div class="view">
+      <section class="panel"><h2>Signals</h2><p class="sub">From the latest data on projects you follow.</p><div class="feed">${signals().map(s=>`<div class="${s.tone}">${esc(s.t)}</div>`).join('')||'<div>Follow projects (Watch or higher) to get signals here.</div>'}</div></section>
+      ${due.length?`<section class="panel"><h2>Reviews due</h2><div class="feed">${due.map(([id,x])=>{ const p=proj(id); return p?`<div class="warn row" style="justify-content:space-between"><span><b>${esc(p.s)}</b> · ${esc(p.n)} · due ${dshort(x.review)}</span><button class="btn ghost sm" data-p="${esc(id)}">Review</button></div>`:'' }).join('')}</div></section>`:''}
+    </div>
+  </div>
+  <section class="panel"><div class="ph"><div><h2>Shortlist</h2><p class="sub" style="margin:4px 0 0">Projects you marked Shortlist, Buy zone or Owned, ranked by conviction (quant score blended with your own judgement).</p></div><button class="btn ghost sm" data-go="projects">All projects →</button></div>
+    ${shortl.length?projTable(shortl.map(o=>o.p),{compact:true}):'<div class="empty">No shortlist yet. Open a sector, pick the strongest projects and set their status to Shortlist.</div>'}</section>
+  <section class="panel"><div class="ph"><h2>Sector ranking</h2><button class="btn ghost sm" data-go="sectors">Open sectors →</button></div>
+    <div class="bars">${topSectors().map(t=>`<div class="bar"><span>${esc(SEC[t.sid].short)}</span><div class="tr"><i style="width:${(t.score||0)*10}%;background:${SEC[t.sid].color}"></i></div><span class="w">${num(t.score,1)}</span></div>`).join('')||loading('Loading sectors…')}</div></section>`;
+}
+function buildCard(){
+  return `<section class="panel"><h2>Load the market</h2>
+    <p class="sub">The app pulls every protocol's fees, revenue and holder revenue from DefiLlama, and prices, supply and categories from CoinGecko. The first load takes about a minute because CoinGecko's free tier is slow. After that, your Telegram bot refreshes it every day and this page opens instantly.</p>
+    ${BUILD.busy?`<div class="load"><i></i><span id="buildLog">${esc(BUILD.log[BUILD.log.length-1]||'Starting…')}</span></div>`:`<button class="btn" data-act="build">Load market data</button>${BUILD.err?`<p class="down">${esc(BUILD.err)}</p>`:''}`}</section>`;
+}
+
+/* ---------- SECTORS ---------- */
+function vSectors(){
+  if(!U) return buildCard();
+  const ranked = topSectors();
+  return `<section class="panel"><h2>Sectors</h2><p class="sub">Where capital will flow 2027–2029. Each sector is scored on the framework's nine criteria. Four come from live data (cyan). The other five start from researched scores with a reason and a source (violet); move a slider and it becomes yours (amber).</p>
+    <div class="row" style="gap:16px;font-size:12.5px"><span><span class="src data">data</span> from DefiLlama/CoinGecko</span><span><span class="src you">you</span> your score</span><span><span class="src research">research</span> sourced starting point</span></div></section>
+  <div class="secgrid">${ranked.map((t,i)=>{ const s=SEC[t.sid], st=STATS[t.sid];
+    return `<button class="sec" style="--sc:${s.color}" data-sec="${s.id}"><div class="hd">${ring(t.score,62,s.color)}<div style="min-width:0"><div class="rank">#${i+1} · ${esc(s.prio)}</div><h3>${esc(s.name)}</h3><div class="dim" style="font-size:12.5px">${st.n} projects · ${st.nRev} with revenue</div></div></div>
+      <div class="mini"><div>${big(st.revA)}<span>Revenue / yr</span></div><div class="${cls(st.rg)}">${pct(st.rg)}<span>Rev 30d</span></div><div>${xx(st.fdvRev)}<span>FDV / rev</span></div><div>${pc(st.capShare)}<span>To holders</span></div><div class="${cls(st.tvlG)}">${pct(st.tvlG)}<span>TVL 30d</span></div><div class="${cls(st.p30)}">${st.p30!=null?pct(st.p30/100):'—'}<span>Price 30d</span></div></div></button>` }).join('')}</div>`;
+}
+const QA = {
+  A:['Market size and growth',['How large is the traditional market?','How much of it is on-chain today?','How fast is it growing?','What share is genuine activity versus incentives?','What could it look like in 2028–2029?']],
+  B:['Adoption',['How many institutions actually use it?','Are there real customers?','Is volume increasing?','Are users returning?','Do partnerships produce actual deployments?']],
+  C:['Competition',['Which protocols lead?','Which have the best distribution?','Which have the strongest institutional relationships?','How hard is it to copy them?']],
+  D:['Revenue',['How much revenue is generated?','Is it growing?','Is it recurring?','Is it sustainable without token incentives?','Who receives it?']],
+  E:['Token value capture',['Does the token capture fees?','Is there a buyback?','Is staking needed for security?','Is the token required for usage?','Does adoption create token demand?','Can the protocol grow while its token stays irrelevant?']],
+};
+function vSector(sid){
+  const s=SEC[sid]; if(!s||!U) return vSectors(); const st=STATS[sid], sc=C.sectorScore(sid, STATS, scoresOf()), u=R.sec[sid]||{};
+  const P=U.projects.filter(p=>p.sec===sid && !isBlocked(p)).sort((a,b)=>(SCORES[b.id]?.total||0)-(SCORES[a.id]?.total||0));
+  return `<button class="back" data-go="sectors">← All sectors</button>
+  <section class="panel" style="border-top:3px solid ${s.color}"><div class="hero">${ring(sc.score,86,s.color,'SCORE')}<div class="t"><div class="kicker">${esc(s.prio)} research priority</div><h1>${esc(s.name)}</h1><div class="row" style="margin-top:8px">${s.subs.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>
+    <div class="kpis" style="margin-top:16px">
+      <div class="kpi"><div class="k">Revenue / year</div><div class="v">${big(st.revA)}</div><div class="n">${pct(st.rg)} vs previous 30 days</div></div>
+      <div class="kpi"><div class="k">To token holders</div><div class="v">${big(st.holdA)}</div><div class="n">${pc(st.capShare)} of revenue</div></div>
+      <div class="kpi"><div class="k">TVL</div><div class="v">${big(st.tvl)}</div><div class="n">${pct(st.tvlG)} in 30 days</div></div>
+      <div class="kpi"><div class="k">Median FDV / revenue</div><div class="v">${xx(st.fdvRev)}</div><div class="n">all revenue projects: ${xx(CTX.med)}</div></div>
+      <div class="kpi"><div class="k">Sector market cap</div><div class="v">${big(st.mc)}</div><div class="n">30d ${st.p30!=null?pct(st.p30/100):'—'} · 1y ${st.p1y!=null?pct(st.p1y/100):'—'}</div></div>
+    </div></section>
+  <div class="grid2">
+    <section class="panel"><h2>Scoring model</h2><p class="sub">Weights from the framework. Drag to set your own score; data-driven criteria start from the numbers.</p>
+      <div class="crit">${sc.rows.map(r=>`<div class="c"><b>${esc(r.n)} <span class="faint mono" style="font-size:11px">${Math.round(r.w*100)}%</span></b><span><span class="src ${r.src}">${r.src==='none'?'no data yet':r.src}</span>${r.auto!=null&&r.src==='you'?` · data says ${r.auto}`:''}${r.seed&&r.src==='you'?` · research says ${r.seed.v}`:''}${r.src==='you'?` · <button class="link" data-act="critreset" data-sid="${sid}" data-c="${r.id}">reset</button>`:''}</span>${r.seed?`<span class="why">${esc(r.seed.why)}${r.seed.src&&C.SEED_SRC[r.seed.src]?` <a href="${esc(C.SEED_SRC[r.seed.src].u)}" target="_blank" rel="noopener">${esc(C.SEED_SRC[r.seed.src].t)} ↗</a>`:''}</span>`:''}</div>
+        <div class="ctl"><input type="range" min="1" max="10" step="1" value="${r.v||5}" data-act="crit" data-sid="${sid}" data-c="${r.id}" aria-label="${esc(r.n)}"><span class="val">${r.v??'–'}</span></div>`).join('')}</div>
+      <p class="dim" style="font-size:12.5px;margin-top:12px">Weighted score <b class="mono">${num(sc.score,2)}</b> / 10. Research scores checked ${dshort(C.SEED_DATE)}; move a slider when the facts change.</p></section>
+    <section class="panel"><h2>Thesis</h2><p class="sub">Your view on where this sector is heading. Pre-filled from the framework.</p>
+      <textarea data-act="secthesis" data-sid="${sid}" rows="6">${esc(u.thesis??s.thesis)}</textarea>
+      <h3 style="margin:16px 0 8px">Catalysts and risks</h3><textarea data-act="secnotes" data-sid="${sid}" rows="4" placeholder="Regulation, launches, institutional deals, competitors…">${esc(u.notes||'')}</textarea></section>
+  </div>
+  <section class="panel"><div class="ph"><div><h2>Compare projects</h2><p class="sub" style="margin:4px 0 0">The framework's valuation table: same sector, same yardstick. Tap a row for the full analysis.</p></div></div>
+    ${P.length?projTable(P,{sector:true}):'<div class="empty">No projects mapped to this sector in the top 500 yet.</div>'}</section>
+  <section class="panel"><h2>Research questions</h2><p class="sub">Answer these once per sector; they are the core of the deep research.</p>
+    ${Object.entries(QA).map(([k,[t,qs]])=>`<details class="q"><summary>${k}. ${esc(t)} ${u.qa&&u.qa[k]?'<span class="tag up">notes</span>':''}</summary><div class="in"><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><textarea data-act="secqa" data-sid="${sid}" data-k="${k}" placeholder="Your findings…">${esc(u.qa&&u.qa[k]||'')}</textarea></div></details>`).join('')}</section>`;
+}
+
+/* ---------- PROJECTS ---------- */
+const PF = Object.assign({q:'', sec:'', st:'', tradable:true, rev:false, blocked:false, sort:'score', dir:-1, n:60}, LS.get('sr-pf',{}));
+const COLS = [
+  ['score','Score',p=>SCORES[p.id]?.total], ['mc','Market cap',p=>p.mc], ['revA','Revenue / yr',p=>SCORES[p.id]?.m.revA], ['fdvRev','FDV / rev',p=>SCORES[p.id]?.m.fdvRev, 1],
+  ['hy','Holder yield',p=>SCORES[p.id]?.m.hy], ['rg','Rev 30d',p=>SCORES[p.id]?.m.rg], ['float','Float',p=>SCORES[p.id]?.m.float], ['sg','Supply / yr',p=>SCORES[p.id]?.m.sg, 1], ['risk','Risk',p=>SCORES[p.id]?.risk.total, 1], ['p30','30d',p=>p.p30],
+];
+function projTable(list, {compact=false, sector=false}={}){
+  const share = sector ? (()=>{ const t=list.reduce((a,p)=>a+(SCORES[p.id]?.m.revA||0),0); return p=>t>0?(SCORES[p.id]?.m.revA||0)/t:null })() : null;
+  return `<div class="tw"><table class="t cards"><thead><tr><th class="l">Project</th><th>Score</th><th>Mkt cap</th><th>FDV</th><th>Rev / yr</th>${sector?'<th>Share</th>':''}<th>FDV / rev</th><th>Holder yield</th><th>Rev 30d</th><th>Float</th><th>Supply / yr</th><th>Risk</th>${compact?'':'<th>30d</th>'}<th>Status</th></tr></thead><tbody>
+  ${list.map(p=>{ const S=SCORES[p.id]||{m:{},risk:{total:0}}, m=S.m, x=R.proj[p.id]||{};
+    return `<tr data-p="${esc(p.id)}"><td><span class="nm">${esc(p.s)}<small>${esc(p.n)}</small></span>${sector?'':' '+secTag(p.sec)}${p.ex?'':' <span class="tag warn" title="Not on Binance or Bybit">DEX only</span>'}</td>
+      <td data-l="Score"><b class="${S.total>=65?'up':S.total>=45?'warnc':'down'}">${S.total??'—'}</b>${x.qual?`<span class="faint"> · ${num(S.conv,1)}</span>`:''}</td><td data-l="Mkt cap">${big(p.mc)}</td><td data-l="FDV">${big(p.fdv)}</td><td data-l="Rev / yr">${m.revA?big(m.revA):'—'}</td>${sector?`<td data-l="Share">${pc(share(p))}</td>`:''}
+      <td data-l="FDV / rev">${xx(m.fdvRev)}</td><td data-l="Holder yield" class="${m.hy>=0.02?'up':''}">${m.hy?pc(m.hy,1):'—'}</td><td data-l="Rev 30d" class="${cls(m.rg)}">${pct(m.rg)}</td><td data-l="Float">${pc(m.float)}</td><td data-l="Supply / yr" class="${m.sg>0.1?'down':m.sg<=0?'up':''}">${m.sg!=null?pct(m.sg,1):'<span class="faint">·</span>'}</td>
+      <td data-l="Risk">${riskTag(S.risk.total)}</td>${compact?'':`<td data-l="30d" class="${cls(p.p30)}">${p.p30!=null?pct(p.p30/100):'—'}</td>`}<td data-l="Status">${stTag(x.status)||'<span class="faint">—</span>'}</td></tr>` }).join('')}</tbody></table></div>`;
+}
+function filtered(){
+  if(!U) return []; const q=PF.q.trim().toLowerCase(), col=COLS.find(c=>c[0]===PF.sort)||COLS[0];
+  let L=U.projects.filter(p=>(!q||p.s.toLowerCase().includes(q)||p.n.toLowerCase().includes(q)) && (!PF.sec||p.sec===PF.sec) && (!PF.tradable||p.ex) && (!PF.rev||(p.r&&p.r[0]>0)) && (PF.blocked||!isBlocked(p)) && (!PF.st||(R.proj[p.id]||{}).status===PF.st || (PF.st==='any'&&(R.proj[p.id]||{}).status)));
+  const v=p=>{ const x=col[2](p); return x==null||!isFinite(x)?null:x };
+  return L.sort((a,b)=>{ const x=v(a), y=v(b); if(x==null&&y==null) return b.mc-a.mc; if(x==null) return 1; if(y==null) return -1; return (x-y)*PF.dir });
+}
+function vProjects(){
+  if(!U) return buildCard(); const L=filtered();
+  return `<section class="panel"><h2>Projects</h2><p class="sub">Every coin in the top 500 with its fundamentals. Score = value capture, revenue, growth, valuation, tokenomics and durability (out of 100). Tap a project for the full breakdown and your thesis.</p>
+    <div class="sticky-filter"><div class="fields">
+      <label class="f">Search<input id="pfQ" value="${esc(PF.q)}" placeholder="AAVE, Pendle…" autocomplete="off"></label>
+      <label class="f">Sector<select id="pfSec"><option value="">All sectors</option>${SECTORS.map(s=>`<option value="${s.id}" ${PF.sec===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}<option value="other" ${PF.sec==='other'?'selected':''}>Other</option></select></label>
+      <label class="f">Status<select id="pfSt"><option value="">Any</option><option value="any" ${PF.st==='any'?'selected':''}>Followed</option>${STATUSES.map(([k,l])=>`<option value="${k}" ${PF.st===k?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label class="f">Sort by<select id="pfSort">${COLS.map(c=>`<option value="${c[0]}" ${PF.sort===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></label>
+    </div><div class="row" style="margin-top:10px">
+      <div class="seg" role="group" aria-label="Filters"><button data-pf="tradable" aria-pressed="${PF.tradable}">On Binance/Bybit</button><button data-pf="rev" aria-pressed="${PF.rev}">Has revenue</button><button data-pf="blocked" aria-pressed="${PF.blocked}">Show hidden</button><button data-pf="dir" aria-pressed="false">${PF.dir<0?'High → low':'Low → high'}</button></div>
+      <span class="dim" style="font-size:12.5px">${L.length} projects</span></div></div>
+    ${L.length?projTable(L.slice(0,PF.n)):'<div class="empty">No projects match these filters.</div>'}
+    ${L.length>PF.n?`<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="more">Show ${Math.min(60,L.length-PF.n)} more</button></div>`:''}</section>`;
+}
+
+/* ---------- PROJECT DETAIL ---------- */
+const VCQ = [
+  ['fees','Does the token capture fees?', (p,m)=>m.hy>0?`Yes: ${big(m.holdA)} a year reaches holders`: m.revA>0?'Protocol earns revenue, but DefiLlama shows nothing reaching holders':'No protocol revenue tracked'],
+  ['buyback','Is there a buyback or burn?', (p,m)=>m.hy>0?`${pc(m.capShare)} of revenue goes to holders (buybacks, burns or staking rewards)`:'None visible on-chain'],
+  ['staking','Is staking needed to secure the network?', ()=> 'Check the docs: staking for security creates real token demand'],
+  ['usage','Is the token required for actual usage?', ()=> 'Gas, collateral or access? If users never touch it, demand is speculative'],
+  ['demand','Does more adoption create more token demand?', (p,m)=>m.rg!=null?`Revenue ${pct(m.rg)} last month; ${m.hy>0?'part of it flows to the token':'the token does not share in it'}`:'—'],
+  ['irrelevant','Could the protocol grow while its token stays irrelevant?', (p,m)=>m.revA>0&&!(m.hy>0)?'Warning sign: this is the case right now':'Answer “no” is what you want'],
+];
+const TKQ = [
+  ['Circulating vs maximum supply', (p,m)=>p.max?`${pc((p.circ||0)/p.max)} of max supply circulating`:p.tot?`${pc((p.circ||0)/p.tot)} of total supply circulating`:'No max supply'],
+  ['FDV vs market cap', (p,m)=>p.fdv?`FDV ${xx(p.fdv/p.mc)} the market cap`:'—'],
+  ['Unlocks next 12 months', null, 'unlock12', '% of current supply'],
+  ['Insider, founder and VC allocation', null, 'insider', '% of total supply'],
+  ['Vesting schedule', null, 'vesting', 'cliffs, end date'],
+  ['Inflation and staking emissions', (p,m)=>m.sg!=null?`Circulating supply ${pct(m.sg,1)} per year (measured)`:'Open details to measure'],
+  ['Actual demand for the token', (p,m)=>m.volMc!=null?`Daily volume ${pc(m.volMc,1)} of market cap`:'—'],
+  ['Utility versus speculation', null, 'utility', 'what the token is used for'],
+  ['Revenue distribution to holders', (p,m)=>m.hy>0?`${pc(m.hy,1)} holder yield per year`:'None'],
+  ['Selling pressure from early investors', null, 'sellers', 'VC cost basis, recent unlocks'],
+];
+function unlockPressure(p, x, m){ const u=x.tk&&x.tk.unlock12; if(u!=null) return u>=15?['High','down']:u>=5?['Medium','warn']:['Low','up']; if(m.sg!=null) return m.sg>0.15?['High','down']:m.sg>0.05?['Medium','warn']:['Low','up']; if(m.float!=null) return m.float<0.4?['High','down']:m.float<0.7?['Medium','warn']:['Low','up']; return ['Unknown',''] }
+function valHistory(det){ // FDV-free valuation history: market cap ÷ annualised monthly revenue
+  if(!det||!det.mon||!det.sup||!det.sup.wk) return null; const rev={}; det.mon.forEach(r=>rev[r[0]]=r[2]);
+  const pts=det.sup.wk.map(([d,,mc])=>{ const t=d*864e5, k=new Date(t).toISOString().slice(0,7), r=rev[k]; return r>0?[t, mc/(r*12)]:null }).filter(Boolean);
+  if(pts.length<8) return null; const v=pts.map(x=>x[1]).sort((a,b)=>a-b), now=pts[pts.length-1][1]; return {pts, now, min:v[0], max:v[v.length-1], rank:v.filter(x=>x<=now).length/v.length};
+}
+function vProject(id){
+  const p=proj(id); if(!p) return `<button class="back" data-go="projects">← Projects</button><div class="empty">${U?'This project is not in the current top 500.':loading('Loading…')}</div>`;
+  const S=SCORES[p.id], m=S.m, x=R.proj[p.id]||{}, det=mergedDet()[p.id], s=SEC[p.sec], up=unlockPressure(p,x,m), vh=valHistory(det);
+  if(!det || det.mon===undefined) ensureDetails(p);
+  const peers=U.projects.filter(q=>q.sec===p.sec && q.id!==p.id && !isBlocked(q)).sort((a,b)=>b.mc-a.mc).slice(0,7);
+  const reactor = (R.meta.reactor||'https://earnest-halva-b6fdb0.netlify.app')+'/#nyko-'+encodeURIComponent(p.s);
+  return `<button class="back" data-back>← Back</button>
+  <section class="panel" style="border-top:3px solid ${s?s.color:'var(--line2)'}">
+    <div class="hero">${p.img?`<img src="${esc(p.img)}" alt="" onerror="this.remove()">`:''}<div class="t"><div class="kicker">${s?esc(s.name):'Other'}${p.cat?' · '+esc(p.cat):''} · #${p.rank||'—'}</div><h1>${esc(p.n)} <span class="dim mono" style="font-size:.5em">${esc(p.s)}</span></h1>
+      <div class="row" style="margin-top:8px"><span class="mono" style="font-size:18px">${usd(p.px)}</span><span class="${cls(p.p30)} mono">${p.p30!=null?pct(p.p30/100):''} 30d</span><span class="dim mono">${p.p1y!=null?pct(p.p1y/100)+' 1y':''}</span><span class="dim mono">${p.athc!=null?num(p.athc,0)+'% from ATH':''}</span>${p.ex?`<span class="tag">${p.ex.includes('B')?'Binance':''}${p.ex.length>1?' · ':''}${p.ex.includes('Y')?'Bybit':''}</span>`:'<span class="tag warn">Not on Binance/Bybit</span>'}</div></div>
+      <div class="row" style="gap:16px">${ring(S.total/10,84,null,'QUANT')}${ring(S.conv,84,'var(--sky)','CONVICTION')}</div></div>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><div class="pipe" role="group" aria-label="Status">${STATUSES.map(([k,l])=>`<button data-act="status" data-v="${k}" aria-pressed="${x.status===k}">${l}</button>`).join('')}</div>
+      <div class="row"><a class="btn sm" href="${esc(reactor)}" target="_blank" rel="noopener" data-act="reactor">Analyze in Reactor ↗</a><button class="btn ghost sm" data-act="block">${isBlocked(p)?'Unhide':'Hide everywhere'}</button></div></div>
+  </section>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Market cap · FDV</div><div class="v">${big(p.mc)}</div><div class="n">FDV ${big(p.fdv)} · ${pc(m.float)} circulating</div></div>
+    <div class="kpi"><div class="k">Revenue / year</div><div class="v">${m.revA?big(m.revA):'—'}</div><div class="n">fees ${m.feeA?big(m.feeA):'—'} · ${pct(m.rg)} m/m${m.yoy!=null?` · ${pct(m.yoy)} y/y`:''}</div></div>
+    <div class="kpi"><div class="k">To holders / year</div><div class="v ${m.hy>0?'up':''}">${m.holdA?big(m.holdA):'—'}</div><div class="n">${m.hy?pc(m.hy,1)+' holder yield':'no holder revenue'}</div></div>
+    <div class="kpi"><div class="k">FDV / revenue</div><div class="v">${xx(m.fdvRev)}</div><div class="n">MC / rev ${xx(m.mcRev)} · all projects median ${xx(CTX.med)}</div></div>
+    <div class="kpi"><div class="k">Supply growth</div><div class="v ${m.sg>0.1?'down':m.sg!=null&&m.sg<=0?'up':''}">${m.sg!=null?pct(m.sg,1):det?'—':'…'}</div><div class="n">${m.sg!=null?'circulating supply per year':'loading…'}</div></div>
+    <div class="kpi"><div class="k">Net flywheel</div><div class="v ${cls(m.flywheel)}">${m.flywheel!=null?pct(m.flywheel,1):'—'}</div><div class="n">holder yield minus supply growth</div></div>
+    <div class="kpi"><div class="k">TVL</div><div class="v">${p.tvl?big(p.tvl):'—'}</div><div class="n">${p.tvl?`${pct(m.tvlG)} 30d · MC/TVL ${num(m.mcTvl,2)}`:'not tracked'}</div></div>
+    <div class="kpi"><div class="k">Unlock pressure</div><div class="v ${up[1]}">${up[0]}</div><div class="n">${x.tk&&x.tk.unlock12!=null?'from your unlock input':'estimated from supply data'}</div></div>
+  </div>
+  <div class="grid2">
+    <section class="panel"><h2>Quant score <span class="mono dim" style="font-size:.7em">${S.total}/100</span></h2><p class="sub">${S.hasRev?'Every point explained.':'No on-chain revenue: this protocol can only score on tokenomics and durability. Judge it on usage instead.'}</p>
+      <div class="bars">${S.parts.map(b=>`<div class="bar"><span>${esc(b.label)}</span><div class="tr"><i style="width:${b.pts/b.max*100}%;background:${b.pts/b.max>=0.66?'var(--mint)':b.pts/b.max>=0.33?'var(--amber)':'var(--rose)'}"></i></div><span class="w">${num(b.pts,0)}/${b.max}</span><span class="why">${esc(b.why)}</span></div>`).join('')}</div></section>
+    <section class="panel"><h2>Risk <span class="mono dim" style="font-size:.7em">${S.risk.total}/10</span></h2><p class="sub">Separate from the score, as the framework asks: a great story with bad tokenomics should not look safe.</p>
+      <div class="feed">${S.risk.items.map(i=>`<div class="${i.pts>=2?'down':'warn'}">+${i.pts} · ${esc(i.why)}</div>`).join('')||'<div class="up">No red flags in the data.</div>'}</div>
+      <h3 style="margin:18px 0 8px">Your judgement</h3><p class="dim" style="font-size:12.5px;margin-top:0">Blended in at 30% to make the conviction score.</p>
+      <div class="crit">${[['comp','Competitive position'],['tech','Technological advantage'],['team','Team and execution'],['inst','Institutional interest']].map(([k,l])=>`<div class="c"><b>${l}</b></div><div class="ctl"><input type="range" min="1" max="10" value="${(x.qual&&x.qual[k])||5}" data-act="qual" data-k="${k}" aria-label="${l}"><span class="val">${x.qual&&x.qual[k]!=null?x.qual[k]:'–'}</span></div>`).join('')}</div></section>
+  </div>
+  <section class="panel"><h2>Revenue history</h2><p class="sub">Monthly fees, protocol revenue and the part that reaches token holders (DefiLlama). Durability = how many months had revenue, and how steady it is.</p>
+    ${det&&det.mon?barChart(det.mon.map(r=>[r[0],r[1],r[2],r[3]]),[{name:'Fees',color:'#8a93a6',i:1},{name:'Revenue',color:'#f5a524',i:2},{name:'To holders',color:'#34d399',i:3}]):p.slug?loading('Loading monthly revenue…'):'<div class="empty">No DefiLlama listing found for this coin.</div>'}</section>
+  <div class="grid2">
+    <section class="panel"><h2>Supply</h2><p class="sub">Coins in circulation over the last year. Rising supply is dilution: new tokens need new buyers.</p>
+      ${det&&det.sup?lineChart([{name:'Circulating supply',color:'#60a5fa',pts:det.sup.wk.map(w=>[w[0]*864e5,w[1]]),fill:true}],{h:170,fmt:v=>C.fmtBig(v)}):det?'<div class="empty">CoinGecko had no supply history.</div>':loading('Loading supply…')}</section>
+    <section class="panel"><h2>Valuation vs its own history</h2><p class="sub">Market cap divided by annualised revenue, per week. Lower = cheaper for the same business.</p>
+      ${vh?lineChart([{name:'MC / revenue',color:'#f5a524',pts:vh.pts}],{h:170,fmt:v=>num(v,v<10?1:0)+'×'})+`<p style="margin-top:8px">Now <b class="mono">${xx(vh.now)}</b>, range ${xx(vh.min)}–${xx(vh.max)}: <b class="${vh.rank<=0.33?'up':vh.rank>=0.66?'down':'warnc'}">${vh.rank<=0.33?'cheap vs its own year':vh.rank>=0.66?'expensive vs its own year':'middle of its range'}</b>.</p>`:det?'<div class="empty">Needs both revenue and supply history.</div>':loading('Loading…')}</section>
+  </div>
+  <section class="panel"><h2>Against its peers</h2><p class="sub">The largest projects in ${s?esc(s.name):'this sector'}.</p>${projTable([p,...peers],{compact:true})}</section>
+  <div class="grid2">
+    <section class="panel"><h2>Token value capture</h2><p class="sub">“A successful protocol does not automatically mean a successful token.” Evidence from the data, your verdict per question.</p>
+      ${VCQ.map(([k,q,ev])=>`<div class="chk"><div><b>${esc(q)}</b><div class="ev">${esc(ev(p,m))}</div></div><div class="seg" role="group" aria-label="${esc(q)}">${['yes','unsure','no'].map(v=>`<button data-act="vc" data-k="${k}" data-v="${v}" aria-pressed="${(x.vc||{})[k]===v}">${v==='unsure'?'?':v}</button>`).join('')}</div></div>`).join('')}</section>
+    <section class="panel"><h2>Tokenomics checklist</h2><p class="sub">Numbers where the data has them; the rest from <a href="https://tokenomist.ai/${esc(p.s.toLowerCase())}" target="_blank" rel="noopener">Tokenomist</a> or <a href="https://defillama.com/unlocks" target="_blank" rel="noopener">DefiLlama unlocks</a>.</p>
+      ${TKQ.map(([q,auto,key,ph],i)=>`<div class="chk"><div><b>${i+1}. ${esc(q)}</b>${auto?`<div class="ev">${esc(auto(p,m))}</div>`:''}</div>${key?`<input data-act="tk" data-k="${key}" value="${esc((x.tk||{})[key]??'')}" placeholder="${esc(ph)}" style="width:150px" ${['unlock12','insider'].includes(key)?'inputmode="decimal"':''}>`:'<span class="tag">auto</span>'}</div>`).join('')}</section>
+  </div>
+  <section class="panel"><h2>Investment thesis</h2><p class="sub">Step 9 of the process: why you would buy, what would prove you wrong, and when you sell. Without an invalidation, it is not a thesis.</p>
+    <div class="fields" style="margin-bottom:12px">
+      <label class="f">Bucket<select data-act="th" data-k="bucket">${['','core','growth','spec'].map(b=>`<option value="${b}" ${x.bucket===b?'selected':''}>${b?{core:'Core',growth:'Growth',spec:'Speculative'}[b]:'—'}</option>`).join('')}</select></label>
+      <label class="f">Horizon<select data-act="th" data-k="horizon">${['','2027','2028','2029'].map(b=>`<option ${x.horizon===b?'selected':''}>${b}</option>`).join('')}</select></label>
+      <label class="f">Expected return (×)<input data-act="th" data-k="exp" inputmode="decimal" value="${esc(x.exp??'')}" placeholder="3"></label>
+      <label class="f">Confidence (1–5)<select data-act="th" data-k="conf">${['','1','2','3','4','5'].map(b=>`<option ${String(x.conf??'')===b?'selected':''}>${b}</option>`).join('')}</select></label>
+      <label class="f">Next review<input type="date" data-act="th" data-k="review" value="${esc(x.review||'')}"></label>
+    </div>
+    <div class="grid3">
+      <label class="f">Why I would buy<textarea data-act="th" data-k="why" placeholder="The economic reason this token should appreciate…">${esc(x.why||'')}</textarea></label>
+      <label class="f">What invalidates it<textarea data-act="th" data-k="inval" placeholder="e.g. revenue falls 3 months in a row, buybacks stop, big unlock…">${esc(x.inval||'')}</textarea></label>
+      <label class="f">When I sell<textarea data-act="th" data-k="sell" placeholder="e.g. FDV/revenue above 40×, thesis broken, target reached…">${esc(x.sell||'')}</textarea></label>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="logreview">Log a review today</button><span class="dim" style="font-size:12.5px">${x.log&&x.log.length?`Last review ${dshort(x.log[x.log.length-1].d)} · ${x.log.length} total`:'No reviews logged yet'}</span></div>
+    ${x.log&&x.log.length?`<div class="feed" style="margin-top:10px">${x.log.slice(-5).reverse().map(l=>`<div><b class="mono">${dshort(l.d)}</b> · score ${l.s??'—'} · ${esc(l.note||'')}</div>`).join('')}</div>`:''}
+    ${sizeHint(p)}
+  </section>
+  <section class="panel"><h2>Sources</h2><div class="row">${p.slug?`<a class="btn ghost sm" href="https://defillama.com/protocol/${esc(p.slug)}" target="_blank" rel="noopener">DefiLlama ↗</a>`:''}<a class="btn ghost sm" href="https://www.coingecko.com/en/coins/${esc(p.id)}" target="_blank" rel="noopener">CoinGecko ↗</a><a class="btn ghost sm" href="https://tokenomist.ai/${esc(p.s.toLowerCase())}" target="_blank" rel="noopener">Tokenomist ↗</a><a class="btn ghost sm" href="https://www.tradingview.com/symbols/${esc(p.s)}USDT/" target="_blank" rel="noopener">TradingView ↗</a>${p.slug?`<a class="btn ghost sm" href="https://defillama.com/fees/${esc(p.slug)}" target="_blank" rel="noopener">Fee methodology ↗</a>`:''}</div>
+    <p class="dim" style="font-size:12.5px">The framework's rule: always verify how numbers are measured. TVL can be double-counted, volume can be faked, and protocol revenue does not always reach the token.</p></section>`;
+}
+
+/* ---------- MARKET ---------- */
+const MACRO = [
+  ['fed','Federal Reserve',['Cutting','Paused','Hiking'],'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html'],
+  ['ecb','ECB',['Cutting','Paused','Hiking'],'https://www.ecb.europa.eu/press/govcdec/mopo/html/index.en.html'],
+  ['liq','Global liquidity (M2)',['Rising','Flat','Falling'],'https://fred.stlouisfed.org/series/M2SL'],
+  ['dxy','Dollar (DXY)',['Weakening','Flat','Strengthening'],'https://www.tradingview.com/symbols/TVC-DXY/'],
+  ['y10','US 10-year yield',['Falling','Flat','Rising'],'https://fred.stlouisfed.org/series/DGS10'],
+  ['infl','Inflation expectations',['Falling','Stable','Rising'],'https://fred.stlouisfed.org/series/T10YIE'],
+  ['credit','Credit conditions',['Easing','Stable','Tightening'],'https://fred.stlouisfed.org/series/BAMLH0A0HYM2'],
+  ['etf','BTC and ETH ETF flows',['Inflows','Mixed','Outflows'],'https://farside.co.uk/btc/'],
+];
+function vMarket(){
+  ensureMarket(); const r=marketRead();
+  if(!r) return `<section class="panel">${loading('Loading BTC, ETH, stablecoins, sentiment and derivatives…')}</section>`;
+  const mac=R.macro||{}, macScore=(()=>{ let s=0,n=0; for(const [k,,opts] of MACRO){ const v=mac[k]; if(!v) continue; n++; s+= opts.indexOf(v)===0?1:opts.indexOf(v)===1?0.5:0 } return n?{v:s/n,n}:null })();
+  const vc = r.verdict ? (r.verdict.tone==='up'?'var(--mint)':r.verdict.tone==='down'?'var(--rose)':'var(--amber)') : 'var(--line2)';
+  const secRot = SECTORS.map(s=>({s, p30:STATS&&STATS[s.id].p30, p1y:STATS&&STATS[s.id].p1y})).filter(x=>x.p30!=null).sort((a,b)=>b.p30-a.p30);
+  const tcard = t => t ? `<div class="kpi"><div class="k">${esc(t.name)} weekly</div><div class="v ${t.st.tone}">${esc(t.st.phase)}</div><div class="n">${esc(t.st.why)} · ${t.above21?'above':'below'} 21w EMA${t.x200?` · ${num(t.x200,2)}× 200-week MA`:''}</div></div>` : '';
+  return `<section class="verdict" style="--vc:${vc}"><div class="kicker">What to own is research · when to buy is this page</div><div class="vt">${esc(r.verdict?r.verdict.t:'…')}</div><p class="dim" style="margin:0;max-width:70ch">${esc(r.verdict?r.verdict.why:'')}</p>
+    <div class="grid2" style="margin-top:16px"><div><div class="kicker">Risk environment</div><div class="gauge"><i style="left:calc(${(r.risk||0)*100}% - 2px)"></i></div><div class="row" style="justify-content:space-between;font-size:12px" ><span class="dim">risk-off</span><b class="${r.risk>=0.55?'up':'down'}">${pc(r.risk)}</b><span class="dim">risk-on</span></div></div>
+    <div><div class="kicker">Entry attractiveness</div><div class="gauge"><i style="left:calc(${(r.attr||0)*100}% - 2px)"></i></div><div class="row" style="justify-content:space-between;font-size:12px"><span class="dim">stretched</span><b class="${r.attr>=0.5?'up':'warnc'}">${pc(r.attr)}</b><span class="dim">cheap</span></div></div></div></section>
+  <section class="panel"><h2>Structure and liquidity</h2><p class="sub">Is capital flowing into crypto, and which way is the trend? Weekly charts, because this is a multi-year horizon.</p>
+    <ul class="feed" style="padding:0;list-style:none">${r.sig.map(s=>`<div class="${s.tone}">${esc(s.txt)}</div>`).join('')}</ul>
+    <div class="kpis" style="margin-top:14px">${tcard(r.btc)}${tcard(r.eth)}${tcard(r.eb)}
+      ${r.dom?`<div class="kpi"><div class="k">BTC dominance</div><div class="v">${num(r.dom.btc,1)}%</div><div class="n">total crypto ${big(r.dom.total)}</div></div>`:''}
+      ${r.fng?`<div class="kpi"><div class="k">Fear & Greed</div><div class="v ${r.fng.now<30?'up':r.fng.now>70?'down':''}">${r.fng.now}</div><div class="n">30-day avg ${num(r.fng.avg,0)} · fear is a buyer's friend</div></div>`:''}
+      ${r.fund?`<div class="kpi"><div class="k">Funding 30d</div><div class="v ${r.fund.btc>=0.0003?'down':''}">${(r.fund.btc*100).toFixed(4)}%</div><div class="n">BTC per 8h · ETH ${r.fund.eth!=null?(r.fund.eth*100).toFixed(4)+'%':'—'}</div></div>`:''}
+      ${r.oc?`<div class="kpi"><div class="k">On-chain cycle</div><div class="v">${r.oc.z!=null?'Z '+num(r.oc.z,2):'—'}</div><div class="n">MVRV Z-score from your Reactor bot · ${r.oc.z<0?'deep value':r.oc.z<2?'healthy':r.oc.z<3?'heating up':'overheated'}</div></div>`:`<div class="kpi"><div class="k">On-chain cycle</div><div class="v faint">—</div><div class="n">Connect sync to read your bot's MVRV data</div></div>`}
+    </div></section>
+  <div class="grid2">
+    <section class="panel"><h2>Stablecoin supply</h2><p class="sub">Dry powder: dollars on-chain that can buy crypto. Growth = fresh liquidity.</p>
+      ${MK.stable?lineChart([{name:'Stablecoins',color:'#34d399',pts:MK.stable,fill:true}],{h:180,fmt:v=>'$'+C.fmtBig(v)}):loading('Loading…')}
+      ${r.st?`<p>${big(r.st.now)} · <span class="${cls(r.st.g30)}">${pct(r.st.g30,1)}</span> in 30 days · <span class="${cls(r.st.g90)}">${pct(r.st.g90,1)}</span> in 90 days</p>`:''}</section>
+    <section class="panel"><h2>Altcoin breadth</h2><p class="sub">How many of the top 100 alts beat Bitcoin. Broad strength = alt season, narrow = only a few winners.</p>
+      ${r.breadth?`<div class="bars"><div class="bar"><span>Beat BTC · 30d</span><div class="tr"><i style="width:${r.breadth.beat30*100}%"></i></div><span class="w">${pc(r.breadth.beat30)}</span></div><div class="bar"><span>Beat BTC · 1y</span><div class="tr"><i style="width:${r.breadth.beat1y*100}%"></i></div><span class="w">${pc(r.breadth.beat1y)}</span></div><div class="bar"><span>Up in 30 days</span><div class="tr"><i style="width:${r.breadth.up30*100}%;background:var(--mint)"></i></div><span class="w">${pc(r.breadth.up30)}</span></div></div><p class="dim" style="font-size:12.5px">Median alt over 1 year: <b class="${cls(r.breadth.med1y)}">${pct(r.breadth.med1y/100)}</b></p>`:'<div class="empty">Load market data first.</div>'}</section>
+  </div>
+  <section class="panel"><h2>Sector rotation</h2><p class="sub">Market-cap weighted price change per sector. Money moves between narratives; the framework says: understand a sector before the market prices it in.</p>
+    ${secRot.length?`<div class="bars">${secRot.map(x=>`<div class="bar"><span>${esc(x.s.short)}</span><div class="tr" style="position:relative"><i style="width:${Math.min(100,Math.abs(x.p30))}%;background:${x.p30>=0?'var(--mint)':'var(--rose)'}"></i></div><span class="w ${cls(x.p30)}">${pct(x.p30/100)}</span><span class="why">1 year ${x.p1y!=null?pct(x.p1y/100):'—'}</span></div>`).join('')}</div>`:'<div class="empty">Load market data first.</div>'}</section>
+  <section class="panel"><h2>Macro checklist</h2><p class="sub">No free source feeds these into a browser, so you fill them in monthly from the linked pages. Green options are good for risk assets.${mac.u?` Last update ${dshort(new Date(mac.u).toISOString())}.`:''}</p>
+    ${MACRO.map(([k,l,opts,url])=>`<div class="chk"><div><b>${esc(l)}</b><div class="ev"><a href="${esc(url)}" target="_blank" rel="noopener">source ↗</a></div></div><div class="seg" role="group" aria-label="${esc(l)}">${opts.map((o,i)=>`<button data-act="macro" data-k="${k}" data-v="${esc(o)}" aria-pressed="${mac[k]===o}" style="${mac[k]===o?`color:${i===0?'var(--mint)':i===2?'var(--rose)':'var(--ink)'}`:''}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    ${macScore?`<p style="margin-top:12px">Macro tailwind: <b class="${macScore.v>=0.6?'up':macScore.v<=0.4?'down':'warnc'}">${pc(macScore.v)}</b> from ${macScore.n} inputs.</p>`:''}</section>`;
+}
+
+/* ---------- PORTFOLIO ---------- */
+const PLAN_SYM = {btc:'BTC', eth:'ETH', sol:'SOL', hype:'HYPE'};
+function holdings(){
+  const d=EXT.reactor; if(!d||!d.trades) return null; const q={};
+  for(const t of d.trades){ if(!t||!t.coin) continue; const sym=PLAN_SYM[t.coin] || ((d.kv||{})['coin:'+t.coin]||{}).sym || String(t.coin).toUpperCase(); q[sym]=(q[sym]||0)+(t.type==='sell'?-1:1)*(+t.qty||0) }
+  const out=[]; for(const [s,qty] of Object.entries(q)){ if(qty<=1e-9) continue; const p=projBySym(s); const x=p?R.proj[p.id]||{}:{};
+    const bucket = x.bucket || (['BTC','ETH'].includes(s)?'core':['SOL','HYPE'].includes(s)?'growth':'spec');
+    out.push({s, qty, p, val:p?qty*p.px:null, bucket, sec:p?p.sec:'other'}) }
+  const tot=out.reduce((a,h)=>a+(h.val||0),0); out.forEach(h=>h.w=tot>0&&h.val!=null?h.val/tot:null);
+  return {list:out.sort((a,b)=>(b.val||0)-(a.val||0)), tot};
+}
+function sizeHint(p){
+  const L=R.limits, x=R.proj[p.id]||{}, S=SCORES[p.id]; if(!S) return '';
+  const bucket=x.bucket||'spec', base={core:25, growth:L.maxProj||10, spec:L.maxSpec||3}[bucket];
+  const conf = x.conf?0.6+0.1*(+x.conf-1):0.8, liq = S.m.volMc==null?0.8:S.m.volMc<0.01?0.5:S.m.volMc<0.03?0.8:1, rk=1-S.risk.total/20, ul={High:0.5,Medium:0.75,Low:1,Unknown:0.85}[unlockPressure(p,x,S.m)[0]];
+  const v=base*conf*liq*rk*ul, h=holdings(), eur=h&&h.tot?h.tot*v/100:null;
+  return `<div class="panel" style="margin-top:14px;background:var(--bg2)"><div class="kicker">Position size guide</div><p style="margin:6px 0 4px">Max <b class="mono">${num(v,1)}%</b> of your portfolio${eur?` ≈ <b class="mono">$${num(eur,0)}</b>`:''}.</p>
+    <p class="dim" style="font-size:12.5px;margin:0">${({core:'Core',growth:'Growth',spec:'Speculative'})[bucket]} cap ${base}% × confidence ${num(conf,2)} × liquidity ${num(liq,2)} × risk ${num(rk,2)} × unlocks ${num(ul,2)}. Sizes depend on liquidity, downside, valuation, confidence and unlocks, as the framework says.</p></div>`;
+}
+function vPortfolio(){
+  const h=holdings(), L=R.limits;
+  if(!sync) return `<section class="panel"><h2>Portfolio</h2><p class="sub">Your positions live in the Reactor. Connect sync with the same GitHub token and this page reads them, so nothing is entered twice.</p><button class="btn" data-act="settings">Connect sync</button></section>${limitsPanel()}`;
+  if(!h) return `<section class="panel">${loading('Reading your Reactor trades…')}</section>`;
+  const byB={core:0,growth:0,spec:0}, byS={}; h.list.forEach(x=>{ byB[x.bucket]+=x.w||0; byS[x.sec]=(byS[x.sec]||0)+(x.w||0) });
+  const warn=[]; const tgt={core:L.core/100, growth:L.growth/100, spec:L.spec/100};
+  for(const b of ['growth','spec']) if(byB[b]>tgt[b]+0.05) warn.push(`${({growth:'Growth',spec:'Speculative'})[b]} is ${pc(byB[b])} of the portfolio, target ${pc(tgt[b])}`);
+  for(const [sid,w] of Object.entries(byS)) if(sid!=='infra'&&sid!=='other'&&w>L.maxSec/100) warn.push(`${SEC[sid]?SEC[sid].name:sid} is ${pc(w)}, above your ${L.maxSec}% sector limit`);
+  h.list.forEach(x=>{ const cap=x.bucket==='spec'?L.maxSpec:x.bucket==='growth'?L.maxProj:null; if(cap&&x.w>cap/100) warn.push(`${x.s} is ${pc(x.w)} of the portfolio, above the ${cap}% cap for ${x.bucket==='spec'?'speculative':'growth'} positions`) });
+  return `<section class="panel"><h2>Portfolio</h2><p class="sub">From your Reactor trades, valued at today's prices. Buckets come from each project's thesis (BTC and ETH default to Core).</p>
+    <div class="kpis"><div class="kpi"><div class="k">Value</div><div class="v">$${num(h.tot,0)}</div><div class="n">${h.list.length} positions</div></div>
+      ${['core','growth','spec'].map(b=>`<div class="kpi"><div class="k">${({core:'Core',growth:'Growth',spec:'Speculative'})[b]}</div><div class="v">${pc(byB[b])}</div><div class="n">target ${pc(tgt[b])}</div></div>`).join('')}</div>
+    ${warn.length?`<div class="feed" style="margin-top:14px">${warn.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}</div>`:'<div class="feed" style="margin-top:14px"><div class="up">Within all your exposure limits.</div></div>'}</section>
+  <div class="grid2">
+    <section class="panel"><h2>By sector</h2><div class="bars">${Object.entries(byS).sort((a,b)=>b[1]-a[1]).map(([sid,w])=>`<div class="bar"><span>${esc(SEC[sid]?SEC[sid].short:'Other')}</span><div class="tr"><i style="width:${w*100}%;background:${SEC[sid]?SEC[sid].color:'#8a93a6'}"></i></div><span class="w">${pc(w)}</span></div>`).join('')}</div></section>
+    <section class="panel"><h2>Positions</h2><div class="tw"><table class="t cards"><thead><tr><th class="l">Coin</th><th>Value</th><th>Weight</th><th>Bucket</th><th>Score</th><th>Status</th></tr></thead><tbody>${h.list.map(x=>`<tr ${x.p?`data-p="${esc(x.p.id)}"`:''}><td><span class="nm">${esc(x.s)}</span></td><td data-l="Value">${x.val!=null?'$'+num(x.val,0):'—'}</td><td data-l="Weight">${pc(x.w,1)}</td><td data-l="Bucket">${esc(({core:'Core',growth:'Growth',spec:'Spec'})[x.bucket])}</td><td data-l="Score">${x.p&&SCORES[x.p.id]?SCORES[x.p.id].total:'—'}</td><td data-l="Status">${x.p?stTag((R.proj[x.p.id]||{}).status):''}</td></tr>`).join('')}</tbody></table></div></section>
+  </div>${limitsPanel()}`;
+}
+function limitsPanel(){ const L=R.limits; return `<section class="panel"><h2>Exposure limits</h2><p class="sub">“Establish maximum exposure to individual projects and sectors, so one failed narrative cannot destroy the portfolio.”</p>
+  <div class="fields">${[['core','Core target %'],['growth','Growth target %'],['spec','Speculative target %'],['maxProj','Max per growth project %'],['maxSpec','Max per speculative project %'],['maxSec','Max per sector %']].map(([k,l])=>`<label class="f">${l}<input type="number" min="0" max="100" inputmode="decimal" data-act="limit" data-k="${k}" value="${L[k]}"></label>`).join('')}</div></section>` }
+
+/* ---------- SETTINGS ---------- */
+function vSettings(){
+  return `<button class="back" data-back>← Back</button>
+  <section class="panel"><h2>Sync with your Reactor</h2><p class="sub">Paste the same GitHub token you use in the Reactor (in the Reactor: Alerts &amp; sync → “Copy token for other device”). The Research app then reads your trades, your bot's on-chain data and daily fundamentals, and saves your research in the same private gist.</p>
+    ${sync?`<p><span class="chip ok"><i></i><span>Connected</span></span> gist ${esc(sync.gist.slice(0,8))}…</p><div class="row"><button class="btn ghost sm" data-act="syncnow">Sync now</button><button class="btn ghost sm" data-act="disconnect">Disconnect this device</button></div>`
+    :`<form id="syncForm" class="row" style="max-width:520px"><input id="syncToken" type="password" placeholder="ghp_…" aria-label="GitHub token" required style="flex:1"><button class="btn" type="submit">Connect</button></form><p class="dim" id="syncMsg"></p>`}</section>
+  <section class="panel"><h2>Data</h2><p class="sub">Market data ${U?`from ${U.src==='bot'?'your Telegram bot':'this device'}, ${ago(U.t)}`:'not loaded'}. Per-project details cached for ${Object.keys(DET).length} projects.</p>
+    <div class="row"><button class="btn ghost sm" data-act="rebuild" ${BUILD.busy?'disabled':''}>${BUILD.busy?'Loading…':'Reload market data now'}</button></div>${BUILD.busy?`<p class="dim" id="buildLog">${esc(BUILD.log[BUILD.log.length-1]||'')}</p>`:''}</section>
+  <section class="panel"><h2>Reactor link</h2><p class="sub">Where “Analyze in Reactor” opens.</p><input data-act="reactorurl" value="${esc(R.meta.reactor||'https://earnest-halva-b6fdb0.netlify.app')}"></section>
+  <section class="panel"><h2>Hidden coins</h2><p class="sub">Hidden everywhere (scores, sectors, shortlist). ASTER and WLFI were hidden on Nyko's advice.</p>
+    <div class="row">${Object.entries(R.block).filter(([,v])=>v.on).map(([s])=>`<span class="tag">${esc(s)} <button class="link" data-act="unblock" data-s="${esc(s)}" aria-label="Unhide ${esc(s)}">✕</button></span>`).join('')||'<span class="dim">None</span>'}</div></section>`;
+}
+
+/* ---------- router ---------- */
+let VIEW='desk', ARG=null, HIST=[];
+function parseHash(){ const h=decodeURIComponent(location.hash.slice(1)); if(h.startsWith('p-')) return ['project',h.slice(2)]; if(h.startsWith('s-')) return ['sector',h.slice(2)]; return [['desk','sectors','projects','market','portfolio','settings'].includes(h)?h:'desk', null] }
+function go(hash){ HIST.push(location.hash); try{ history.pushState(null,'','#'+hash) }catch(e){ location.hash=hash } route(); window.scrollTo({top:0}) }
+function route(){ [VIEW,ARG]=parseHash(); render() }
+function render(){
+  const main=$('main'); const tab = VIEW==='project'?'projects':VIEW==='sector'?'sectors':VIEW==='settings'?null:VIEW;
+  document.querySelectorAll('#tabs [data-v]').forEach(b=>b.setAttribute('aria-selected', b.dataset.v===tab));
+  if(document.activeElement && main.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type!=='range') return; // don't wipe what you're typing
+  const y=window.scrollY;
+  main.innerHTML = `<div class="view">${VIEW==='desk'?vDesk():VIEW==='sectors'?vSectors():VIEW==='sector'?vSector(ARG):VIEW==='projects'?vProjects():VIEW==='project'?vProject(ARG):VIEW==='market'?vMarket():VIEW==='portfolio'?vPortfolio():vSettings()}</div>`;
+  window.scrollTo({top:y});
+  const t={desk:'Desk',sectors:'Sectors',sector:SEC[ARG]?SEC[ARG].short:'Sector',projects:'Projects',project:(proj(ARG)||{}).s||'Project',market:'Market',portfolio:'Portfolio',settings:'Settings'}[VIEW]; document.title = t+' · Satoshi Research';
+}
+addEventListener('popstate', route); addEventListener('hashchange', route);
+
+/* ---------- events ---------- */
+$('tabs').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(b) go(b.dataset.v) });
+$('setBtn').addEventListener('click', ()=>go('settings'));
+$('main').addEventListener('click', e=>{
+  const t=e.target;
+  const back=t.closest('[data-back]'); if(back){ if(HIST.length){ HIST.pop(); history.back() } else go('desk'); return }
+  const g=t.closest('[data-go]'); if(g){ go(g.dataset.go); return }
+  const sc=t.closest('[data-sec]'); if(sc){ go('s-'+sc.dataset.sec); return }
+  const a=t.closest('[data-act]'); const act=a&&a.dataset.act;
+  if(act){
+    if(act==='build'||act==='rebuild'){ BUILD.err=null; ensureUniverse(true); return }
+    if(act==='more'){ PF.n+=60; LS.set('sr-pf',PF); render(); return }
+    if(act==='settings'){ go('settings'); return }
+    if(act==='syncnow'){ runSync(); return }
+    if(act==='disconnect'){ sync=null; try{ localStorage.removeItem(SYNC_K) }catch(_){} syncChip('','Local'); render(); return }
+    if(act==='unblock'){ R.block[a.dataset.s]=touch({on:false}); commit(); recompute(); render(); return }
+    if(act==='critreset'){ const u=S_(a.dataset.sid); if(u.scores) delete u.scores[a.dataset.c]; touch(u); commit(); render(); return }
+    if(act==='macro'){ R.macro={...R.macro,[a.dataset.k]:a.dataset.v}; touch(R.macro); commit(); render(); return }
+    const id=ARG;
+    if(act==='status'){ const x=P_(id); x.status = x.status===a.dataset.v?null:a.dataset.v; if(x.status&&!x.review) x.review=addDays(today(),30); touch(x); commit(); render(); toast(x.status?`${(proj(id)||{}).s} → ${STATUSES.find(s=>s[0]===x.status)[1]}`:'Status cleared'); return }
+    if(act==='vc'){ const x=P_(id); x.vc={...(x.vc||{}),[a.dataset.k]:a.dataset.v}; touch(x); commit(); render(); return }
+    if(act==='block'){ const p=proj(id); const on=!isBlocked(p); R.block[p.s]=touch({on}); commit(); recompute(); render(); toast(on?`${p.s} hidden everywhere`:`${p.s} visible again`); return }
+    if(act==='logreview'){ const x=P_(id); x.log=[...(x.log||[]), {d:today(), s:SCORES[id]?SCORES[id].total:null, note:(x.why?'thesis checked':'')}]; x.review=addDays(today(), 30); touch(x); commit(); render(); toast('Review logged, next one in 30 days'); return }
+    if(act==='reactor'){ R.meta.reactorOpened=true; saveDoc(); return }
+  }
+  const pr=t.closest('[data-p]'); if(pr){ go('p-'+pr.dataset.p); return }
+  const pf=t.closest('[data-pf]'); if(pf){ const k=pf.dataset.pf; if(k==='dir') PF.dir*=-1; else PF[k]=!PF[k]; PF.n=60; LS.set('sr-pf',PF); render(); return }
+});
+$('main').addEventListener('input', e=>{
+  const t=e.target, act=t.dataset.act;
+  if(t.id==='pfQ'){ PF.q=t.value; PF.n=60; clearTimeout(t._d); t._d=setTimeout(()=>{ const pos=t.selectionStart; t.blur(); render(); const n=$('pfQ'); if(n){ n.focus(); n.setSelectionRange(pos,pos) } },250); return }
+  if(act==='crit'||act==='qual'){ const v=+t.value; t.nextElementSibling.textContent=v;
+    if(act==='crit'){ const u=S_(t.dataset.sid); u.scores={...(u.scores||{}),[t.dataset.c]:v}; touch(u) } else { const x=P_(ARG); x.qual={...(x.qual||{}),[t.dataset.k]:v}; touch(x); recompute() }
+    commit(); clearTimeout(t._d); t._d=setTimeout(render,500); return }
+  if(act==='secthesis'||act==='secnotes'||act==='secqa'){ const u=S_(t.dataset.sid); if(act==='secthesis') u.thesis=t.value; else if(act==='secnotes') u.notes=t.value; else u.qa={...(u.qa||{}),[t.dataset.k]:t.value}; touch(u); commit(); return }
+  if(act==='th'){ const x=P_(ARG); x[t.dataset.k]=t.value; touch(x); commit(); return }
+  if(act==='tk'){ const x=P_(ARG); const k=t.dataset.k; x.tk={...(x.tk||{}),[k]:['unlock12','insider'].includes(k)?(t.value===''?null:+t.value):t.value}; touch(x); commit(); return }
+  if(act==='limit'){ const v=+t.value; if(v>=0){ R.limits={...R.limits,[t.dataset.k]:v}; touch(R.limits); commit() } return }
+  if(act==='reactorurl'){ R.meta.reactor=t.value.trim().replace(/\/+$/,''); saveDoc(); schedulePush(); return }
+});
+$('main').addEventListener('change', e=>{
+  const t=e.target;
+  if(t.id==='pfSec'||t.id==='pfSt'||t.id==='pfSort'){ PF[{pfSec:'sec',pfSt:'st',pfSort:'sort'}[t.id]]=t.value; if(t.id==='pfSort') PF.dir = (COLS.find(c=>c[0]===t.value)||[])[3]?1:-1; PF.n=60; LS.set('sr-pf',PF); t.blur(); render(); return }
+  if(t.dataset.act==='th'||t.dataset.act==='limit'||t.dataset.act==='tk'){ if(t.tagName==='TEXTAREA') return; setTimeout(()=>{ recompute(); render() },0) } // after focus has moved, so a tap on the next field is not lost
+});
+$('main').addEventListener('submit', e=>{ if(e.target.id==='syncForm'){ e.preventDefault(); const v=$('syncToken').value.trim(); if(v) connect(v) } });
+
+/* ---------- start ---------- */
+recompute(); setDataChip(); route();
+if(sync){ syncChip('warn','Syncing…'); runSync().then(()=>{ if(!U) ensureUniverse(false) }) } else if(!U) { /* wait for the user to press Load, so a phone doesn't download 10 MB unasked */ }
+ensureMarket();
+setInterval(()=>{ if(sync) runSync() }, 5*60e3);
+window.__sr = {get:()=>({R,U,DET,EXT,MK,SCORES,STATS}), C, marketRead, holdings, recompute};
+
+
+</script>
+
+</html>
