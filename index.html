@@ -393,17 +393,22 @@ async function supplyHistory(get, id){
 }
 
 /* ---------- scoring ---------- */
-function annual(a){ return a ? a[0]*365/30 : 0 }
+// Run rate per year from the last 60 days (one odd month moves it half as much as before); falls back to 30 days for new protocols
+function annual(a){ return !a ? 0 : a[1]>0 ? (a[0]+a[1])*365/60 : a[0]*365/30 }
+// Holder revenue: DefiLlama sometimes misses recent buyback data (e.g. Aave 30d = 0 while the year shows $15M); then use the 1-year total
+function holdAnnual(a){ const r=annual(a); return r>0 ? r : (a&&a[2]>0 ? a[2] : 0) }
 function context(projects){
-  const withRev = projects.filter(p=>p.r && p.r[0]>0 && p.fdv>0);
+  const withRev = projects.filter(p=>annual(p.r)>0 && p.fdv>0);
   const fdvRev = withRev.map(p=>p.fdv/annual(p.r)).sort((a,b)=>a-b);
   return {fdvRev, med:median(fdvRev)};
 }
 const pctRank = (arr, v) => { if(!arr.length||v==null) return null; let lo=0,hi=arr.length; while(lo<hi){ const m=(lo+hi)>>1; if(arr[m]<v) lo=m+1; else hi=m } return lo/arr.length };
 
 function metrics(p, det){
-  const revA=annual(p.r), feeA=annual(p.f), holdA=annual(p.h);
-  const m = {revA, feeA, holdA,
+  const revA=annual(p.r), feeA=annual(p.f), holdA=holdAnnual(p.h), holdFromYear = annual(p.h)<=0 && holdA>0;
+  const m = {revA, feeA, holdA, holdFromYear,
+    // revenue trend: 60-day run rate vs the 1-year average; null when the protocol is too young for a fair 1-year figure
+    trend: p.r && p.r[2]>0 && revA>0 && p.r[2] >= revA*0.35 ? revA/p.r[2]-1 : null,
     hy: p.mc>0&&holdA>0 ? holdA/p.mc : (p.r?0:null),
     fdvRev: revA>0&&p.fdv>0 ? p.fdv/revA : null, mcRev: revA>0 ? p.mc/revA : null, pf: feeA>0&&p.fdv>0 ? p.fdv/feeA : null,
     rg: p.r && p.r[1]>0 ? p.r[0]/p.r[1]-1 : null, fg: p.f && p.f[1]>0 ? p.f[0]/p.f[1]-1 : null,
@@ -424,10 +429,12 @@ function score(p, ctx, det){
   const m = metrics(p, det), parts = [], hasRev = m.revA>0;
   const add=(k,label,pts,max,why)=>parts.push({k,label,pts:Math.max(0,Math.min(max,pts)),max,why});
   if(hasRev){
-    let vc = m.hy>=0.05?25 : m.hy>=0.03?21 : m.hy>=0.015?16 : m.hy>=0.005?10 : m.hy>0?6 : 2;
-    add('capture','Value capture', vc, 25, m.hy>0 ? `${(m.hy*100).toFixed(1)}% of market cap returned to holders per year` : 'Revenue exists but almost nothing reaches token holders');
+    // net of dilution: a 6% buyback is worth nothing if supply grows 70% a year (burns are already inside hy, so only positive growth is subtracted)
+    const dil = m.sg!=null && m.sg>0 ? m.sg : 0, ny = m.hy>0 ? m.hy - dil : m.hy;
+    let vc = ny>=0.05?25 : ny>=0.03?21 : ny>=0.015?16 : ny>=0.005?10 : ny>0?6 : m.hy>0?3 : 2;
+    add('capture','Value capture', vc, 25, m.hy>0 ? `${(m.hy*100).toFixed(1)}% of market cap returned to holders per year${m.holdFromYear?' (1-year figure: recent buyback data missing on DefiLlama)':''}${dil?` − ${(dil*100).toFixed(1)}% new supply = net ${ny>=0?'+':''}${(ny*100).toFixed(1)}%`:m.sg==null?' (supply growth not loaded yet)':''}` : 'Revenue exists but almost nothing reaches token holders');
     const L=Math.log10(m.revA); add('revenue','Revenue scale', L>=8.2?20 : L>=7.7?16 : L>=7?11 : L>=6?6 : 2, 20, `$${fmtBig(m.revA)} annualized protocol revenue`);
-    const g = m.yoy!=null ? m.yoy : m.rg; add('growth','Revenue growth', g==null?6 : g>0.3?15 : g>0.1?11 : g>0?8 : g>-0.2?4 : 0, 15, g==null?'No growth data yet':`${g>=0?'+':''}${(g*100).toFixed(0)}% ${m.yoy!=null?'year over year':'vs previous 30 days'}`);
+    const g = m.yoy!=null ? m.yoy : m.trend; add('growth','Revenue growth', g==null?6 : g>0.3?15 : g>0.1?11 : g>0?8 : g>-0.2?4 : 0, 15, g==null?'Too new for a fair growth figure':`${g>=0?'+':''}${(g*100).toFixed(0)}% ${m.yoy!=null?'year over year (12 months vs the 12 before)':'last 60 days vs the 1-year average'}`);
     const r = pctRank(ctx.fdvRev, m.fdvRev); add('valuation','Valuation', r==null?6 : 15*(1-r), 15, m.fdvRev?`FDV ${m.fdvRev.toFixed(1)}× revenue · cheaper than ${Math.round((1-r)*100)}% of revenue projects`:'—');
   } else {
     add('capture','Value capture', 0, 25, 'No protocol revenue on DefiLlama: value capture unproven');
@@ -454,6 +461,7 @@ function risk(p, m){
   if(m.rg!=null && m.rg<-0.3) add(1,'Revenue fell over 30% in a month');
   if(m.dur && m.dur.cv!=null && m.dur.cv>1) add(1,'Revenue is spiky, not recurring');
   if(m.revA>0 && !(m.hy>0)) add(1,'Revenue does not reach token holders');
+  if(m.hy>0.3) add(1,`Holder yield of ${(m.hy*100).toFixed(0)}% is unusually high: check that the revenue is real and repeatable, not paid for by emissions`);
   if(p.athc!=null && p.athc<-90) add(1,'More than 90% under its all-time high');
   return {total:Math.min(10, r.reduce((a,x)=>a+x.pts,0)), items:r};
 }
@@ -462,12 +470,13 @@ function risk(p, m){
 function sectorStats(projects, ctx){
   const out = {};
   for(const s of SECTORS){
-    const P = projects.filter(p=>p.sec===s.id), R = P.filter(p=>p.r&&p.r[0]>0);
+    const P = projects.filter(p=>p.sec===s.id), R = P.filter(p=>annual(p.r)>0);
     const rev = sum(R.map(p=>p.r[0])), revP = sum(R.map(p=>p.r[1])), hold = sum(P.map(p=>p.h?p.h[0]:0)), fees=sum(P.map(p=>p.f?p.f[0]:0)), feesP=sum(P.map(p=>p.f?p.f[1]:0));
     const tvl = sum(P.map(p=>p.tvl||0)), tvlM = sum(P.map(p=>p.tvlM||0)), mc = sum(P.map(p=>p.mc));
     const w = (k) => mc>0 ? sum(P.filter(p=>p[k]!=null).map(p=>p[k]*p.mc))/sum(P.filter(p=>p[k]!=null).map(p=>p.mc)) : null;
     const fr = median(R.filter(p=>p.fdv>0).map(p=>p.fdv/annual(p.r)));
-    const st = {n:P.length, nRev:R.length, revA:rev*365/30, rg: revP>0?rev/revP-1:null, fg: feesP>0?fees/feesP-1:null, holdA:hold*365/30, capShare: rev>0?hold/rev:null, tvl, tvlG: tvlM>0?tvl/tvlM-1:null, mc, p30:w('p30'), p1y:w('p1y'), fdvRev:fr};
+    const revA = sum(R.map(p=>annual(p.r))), holdA = sum(P.map(p=>holdAnnual(p.h)));
+    const st = {n:P.length, nRev:R.length, revA, rg: revP>0?rev/revP-1:null, fg: feesP>0?fees/feesP-1:null, holdA, capShare: revA>0?Math.min(1,holdA/revA):null, tvl, tvlG: tvlM>0?tvl/tvlM-1:null, mc, p30:w('p30'), p1y:w('p1y'), fdvRev:fr};
     // automatic suggestions (1–10) for the data-driven criteria
     const g = st.tvlG!=null||st.fg!=null ? ((st.tvlG||0)+(st.fg||0))/((st.tvlG!=null)+(st.fg!=null)) : null;
     st.auto = {
