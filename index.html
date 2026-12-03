@@ -432,10 +432,12 @@ function score(p, ctx, det){
     // net of dilution: a 6% buyback is worth nothing if supply grows 70% a year (burns are already inside hy, so only positive growth is subtracted)
     const dil = m.sg!=null && m.sg>0 ? m.sg : 0, ny = m.hy>0 ? m.hy - dil : m.hy;
     let vc = ny>=0.05?25 : ny>=0.03?21 : ny>=0.015?16 : ny>=0.005?10 : ny>0?6 : m.hy>0?3 : 2;
-    add('capture','Value capture', vc, 25, m.hy>0 ? `${(m.hy*100).toFixed(1)}% of market cap returned to holders per year${m.holdFromYear?' (1-year figure: recent buyback data missing on DefiLlama)':''}${dil?` − ${(dil*100).toFixed(1)}% new supply = net ${ny>=0?'+':''}${(ny*100).toFixed(1)}%`:m.sg==null?' (supply growth not loaded yet)':''}` : 'Revenue exists but almost nothing reaches token holders');
+    const tooGood = m.hy>0.3; if(tooGood) vc=Math.min(vc,18);
+    add('capture','Value capture', vc, 25, (tooGood?'Capped at 18: a yield above 30% is rarely sustainable. ':'')+(m.hy>0 ? `${(m.hy*100).toFixed(1)}% of market cap returned to holders per year${m.holdFromYear?' (1-year figure: recent buyback data missing on DefiLlama)':''}${dil?` − ${(dil*100).toFixed(1)}% new supply = net ${ny>=0?'+':''}${(ny*100).toFixed(1)}%`:m.sg==null?' (supply growth not loaded yet)':''}` : 'Revenue exists but almost nothing reaches token holders'));
     const L=Math.log10(m.revA); add('revenue','Revenue scale', L>=8.2?20 : L>=7.7?16 : L>=7?11 : L>=6?6 : 2, 20, `$${fmtBig(m.revA)} annualized protocol revenue`);
     const g = m.yoy!=null ? m.yoy : m.trend; add('growth','Revenue growth', g==null?6 : g>0.3?15 : g>0.1?11 : g>0?8 : g>-0.2?4 : 0, 15, g==null?'Too new for a fair growth figure':`${g>=0?'+':''}${(g*100).toFixed(0)}% ${m.yoy!=null?'year over year (12 months vs the 12 before)':'last 60 days vs the 1-year average'}`);
-    const r = pctRank(ctx.fdvRev, m.fdvRev); add('valuation','Valuation', r==null?6 : 15*(1-r), 15, m.fdvRev?`FDV ${m.fdvRev.toFixed(1)}× revenue · cheaper than ${Math.round((1-r)*100)}% of revenue projects`:'—');
+    const r = pctRank(ctx.fdvRev, m.fdvRev), cheapX = m.fdvRev!=null && m.fdvRev<2;
+    add('valuation','Valuation', r==null?6 : cheapX ? Math.min(10,15*(1-r)) : 15*(1-r), 15, m.fdvRev?`FDV ${m.fdvRev.toFixed(1)}× revenue · cheaper than ${Math.round((1-r)*100)}% of revenue projects${cheapX?' · capped at 10: under 2× revenue the market usually expects that revenue to fall':''}`:'—');
   } else {
     add('capture','Value capture', 0, 25, 'No protocol revenue on DefiLlama: value capture unproven');
     add('revenue','Revenue scale', 0, 20, 'No on-chain revenue data');
@@ -448,8 +450,10 @@ function score(p, ctx, det){
   if(m.dur){ du = m.dur.pos/m.dur.months*6 + (m.dur.cv==null?0 : m.dur.cv<0.4?4 : m.dur.cv<0.8?2 : 0) }
   else du = hasRev && p.r[2]>0 && p.r[0]>0 ? (p.r[2]/12>p.r[0]*0.4 && p.r[2]/12<p.r[0]*2.5 ? 6 : 3) : 0;
   add('durability','Durability', du, 10, m.dur?`Revenue in ${m.dur.pos} of the last ${m.dur.months} months${m.dur.cv!=null?` · swings ${m.dur.cv<0.4?'small':m.dur.cv<0.8?'moderate':'large'}`:''}`: hasRev?'Based on 1-year revenue vs last month (open the project for monthly detail)':'No revenue history');
-  const total = parts.reduce((a,x)=>a+x.pts,0);
-  return {total:Math.round(total), out10:Math.round(total)/10, parts, m, hasRev};
+  const raw = parts.reduce((a,x)=>a+x.pts,0);
+  // risk pulls the score down: −2 per risk point above 4, so a risk-10 coin can never top the list on yield alone
+  const rk = risk(p, m), pen = Math.max(0, rk.total-4)*2, total = Math.max(0, raw-pen);
+  return {total:Math.round(total), raw:Math.round(raw), pen, out10:Math.round(total)/10, parts, m, hasRev};
 }
 function risk(p, m){
   const r=[]; const add=(pts,why)=>r.push({pts,why});
@@ -952,7 +956,7 @@ function vProject(id){
   </div>
   <div class="grid2">
     <section class="panel"><h2>Quant score <span class="mono dim" style="font-size:.7em">${S.total}/100</span></h2><p class="sub">${S.hasRev?'Every point explained.':'No on-chain revenue: this protocol can only score on tokenomics and durability. Judge it on usage instead.'}</p>
-      <div class="bars">${S.parts.map(b=>`<div class="bar"><span>${esc(b.label)}</span><div class="tr"><i style="width:${b.pts/b.max*100}%;background:${b.pts/b.max>=0.66?'var(--mint)':b.pts/b.max>=0.33?'var(--amber)':'var(--rose)'}"></i></div><span class="w">${num(b.pts,0)}/${b.max}</span><span class="why">${esc(b.why)}</span></div>`).join('')}</div></section>
+      <div class="bars">${S.parts.map(b=>`<div class="bar"><span>${esc(b.label)}</span><div class="tr"><i style="width:${b.pts/b.max*100}%;background:${b.pts/b.max>=0.66?'var(--mint)':b.pts/b.max>=0.33?'var(--amber)':'var(--rose)'}"></i></div><span class="w">${num(b.pts,0)}/${b.max}</span><span class="why">${esc(b.why)}</span></div>`).join('')}</div>${S.pen?`<p class="dim" style="font-size:12.5px;margin:10px 0 0">${S.raw} points − <b class="down">${S.pen} risk penalty</b> (risk ${S.risk.total}/10: −2 for every point above 4) = <b>${S.total}</b></p>`:''}</section>
     <section class="panel"><h2>Risk <span class="mono dim" style="font-size:.7em">${S.risk.total}/10</span></h2><p class="sub">Separate from the score, as the framework asks: a great story with bad tokenomics should not look safe.</p>
       <div class="feed">${S.risk.items.map(i=>`<div class="${i.pts>=2?'down':'warn'}">+${i.pts} · ${esc(i.why)}</div>`).join('')||'<div class="up">No red flags in the data.</div>'}</div>
       <h3 style="margin:18px 0 8px">Your judgement</h3><p class="dim" style="font-size:12.5px;margin-top:0">Blended in at 30% to make the conviction score.</p>
