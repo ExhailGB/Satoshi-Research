@@ -101,6 +101,7 @@ td .nm{font:600 14px var(--f-body);color:var(--ink)} td .nm small{font:500 12px 
   table.t.cards td{display:flex;justify-content:space-between;gap:8px;border:0;padding:2px 0;text-align:right}
   table.t.cards td::before{content:attr(data-l);font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left}
   table.t.cards td:first-child{grid-column:1/-1;justify-content:flex-start} table.t.cards td:first-child::before{display:none}
+  table.t.cards.c1 tr{grid-template-columns:1fr} table.t.cards td{white-space:normal;min-width:0} table.t.cards.c1 td.l{text-align:right}
 }
 .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;font:600 11px var(--f-mono);letter-spacing:.02em;background:rgba(255,255,255,.05);color:var(--ink2);white-space:nowrap}
 .tag .sw{width:8px;height:8px;border-radius:2px}
@@ -159,6 +160,11 @@ td .nm{font:600 14px var(--f-body);color:var(--ink)} td .nm small{font:500 12px 
 .feed{display:flex;flex-direction:column;gap:8px} .feed div{padding:10px 12px;border-radius:10px;background:var(--bg2);border-left:3px solid var(--line2);font-size:13.5px}
 .feed .up{border-left-color:var(--mint);color:var(--ink)} .feed .down{border-left-color:var(--rose);color:var(--ink)} .feed .warn{border-left-color:var(--amber);color:var(--ink)}
 .q{border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin-bottom:8px}
+details.more-d{margin:12px 0;border-top:1px dashed var(--line);padding-top:10px}
+details.more-d>summary{cursor:pointer;color:var(--dim);font:600 12.5px var(--f-mono);list-style:none}
+details.more-d>summary:hover{color:var(--ink)}
+details.more-d>summary::-webkit-details-marker{display:none}
+details.more-d>summary::before{content:"▸ "} details.more-d[open]>summary::before{content:"▾ "}
 .q>summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
 .q>summary::-webkit-details-marker{display:none} .q>summary::after{content:"+";color:var(--dim);font:600 16px var(--f-mono)} .q[open]>summary::after{content:"–"}
 .q .in{padding:0 14px 14px} .q ul{margin:0 0 10px;padding-left:18px;color:var(--ink2);font-size:13.5px}
@@ -184,6 +190,9 @@ td .nm{font:600 14px var(--f-body);color:var(--ink)} td .nm small{font:500 12px 
 .gauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
 .sticky-filter{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:20;background:rgba(10,12,16,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin:-6px 0 4px}
 @media (max-width:760px){.sticky-filter{position:static;margin:0 0 4px;padding:4px 0 8px}.sticky-filter .fields{grid-template-columns:1fr 1fr;gap:8px}.sticky-filter .fields label.f:first-child{grid-column:1/-1}}
+.chipbtn{all:unset;cursor:pointer;display:inline-flex;flex-direction:column;gap:1px;padding:7px 11px;border-radius:11px;border:1px solid var(--line2);background:var(--bg2);opacity:.55}
+.chipbtn span{font:600 9.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)} .chipbtn b{font-weight:600;font-size:13px}
+.chipbtn[aria-pressed="true"]{opacity:1;border-color:rgba(245,165,36,.55);box-shadow:inset 0 0 0 1px rgba(245,165,36,.25)} .chipbtn:focus-visible{outline:2px solid var(--sky)}
 .pipe{display:flex;flex-wrap:wrap;gap:4px} .pipe button{all:unset;cursor:pointer;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);font:600 11.5px var(--f-body);color:var(--dim)}
 .pipe button[aria-pressed="true"]{background:var(--amber);color:#1a1205;border-color:transparent}
 </style>
@@ -319,6 +328,7 @@ async function buildUniverse(get, log=()=>{}, cgGap=2600){
       const key = e.parentProtocol || idKey[String(e.defillamaId)] || ('id:'+e.defillamaId);
       const G = groups[key] = groups[key] || {key, name:e.displayName||e.name, gecko:null, sym:null, cat:{}, tvl:0, tvlM:0, f:[0,0,0], r:[0,0,0], h:[0,0,0], slug:null};
       G[slot][0]+=e.total30d||0; G[slot][1]+=e.total60dto30d||0; G[slot][2]+=e.total1y||0;
+      if(e.category && (slot==='f'||slot==='r')){ G.rc=G.rc||{}; G.rc[e.category]=(G.rc[e.category]||0)+(e.total30d||0) }
       if(!G.slug) G.slug = e.parentProtocol ? String(e.parentProtocol).replace(/^parent#/,'') : e.slug;
       if(e.category && !Object.keys(G.cat).length) G.cat[e.category]=1;
     }
@@ -350,7 +360,7 @@ async function buildUniverse(get, log=()=>{}, cgGap=2600){
     if(!c || SKIP_ID.test(c.id) || SKIP_SYM.test(c.symbol) || !(c.market_cap>0)) continue;
     const G = byGecko[c.id] || byName[norm(c.id)] || byName[norm(c.name)] || null;
     let cat=null, sec=null;
-    if(G){ cat=Object.entries(G.cat).sort((a,b)=>b[1]-a[1])[0]; cat=cat&&cat[0]; sec=LLAMA_TO_SEC[cat]||null }
+    if(G){ const byRev = G.rc ? Object.entries(G.rc).filter(([k,v])=>v>0&&LLAMA_TO_SEC[k]).sort((a,b)=>b[1]-a[1])[0] : null; cat = byRev ? byRev[0] : (Object.entries(G.cat).sort((a,b)=>b[1]-a[1])[0]||[])[0]; sec=LLAMA_TO_SEC[cat]||null }
     if(!sec && member[c.id]) sec=member[c.id][0];
     const S = c.symbol.toUpperCase();
     projects.push({id:c.id, s:S, n:c.name, img:c.image||null, sec:sec||'other', cat, rank:c.market_cap_rank, px:c.current_price, mc:c.market_cap, fdv:c.fully_diluted_valuation||(c.max_supply?c.max_supply*c.current_price:null),
@@ -534,6 +544,7 @@ const smartGet = url => url.includes('coingecko.com') ? cgGet(url) : getJSON(url
 const DEF = () => ({v:1, sec:{}, proj:{}, macro:{}, limits:{u:0, core:60, growth:30, spec:10, maxProj:10, maxSpec:3, maxSec:30}, block:{}, meta:{}});
 let R = Object.assign(DEF(), LS.get('sr-doc', {}));
 let U = LS.get('sr-universe', null);          // universe {t, projects}
+const DOPEN = new Set();                      // which collapsed sections are open
 let DET = LS.get('sr-det', {});               // per-project details {id:{t, mon, sup}}
 let EXT = {reactor:null, onchain:null, fund:null}; // read-only files from the shared gist
 let MK = LS.get('sr-market', null);           // market intelligence cache
@@ -551,6 +562,7 @@ if(!R.meta.seeded){ R.block.ASTER={on:true,u:1}; R.block.WLFI={on:true,u:1}; R.m
 
 function recompute(){
   if(!U || !U.projects) return;
+  for(const p of U.projects){ if(p.sec0===undefined) p.sec0=p.sec; const o=R.proj[p.id]&&R.proj[p.id].secO; p.sec = o || p.sec0 } // your own sector choice wins
   const dets = mergedDet();
   CTX = C.context(U.projects); STATS = C.sectorStats(U.projects.filter(p=>!isBlocked(p)), CTX); SCORES = {};
   for(const p of U.projects){ const sc=C.score(p, CTX, dets[p.id]); const rk=C.risk(p, sc.m); const q=R.proj[p.id]&&R.proj[p.id].qual; let conv=sc.total/10;
@@ -913,7 +925,7 @@ function vProject(id){
   const reactor = (R.meta.reactor||'https://earnest-halva-b6fdb0.netlify.app')+'/#nyko-'+encodeURIComponent(p.s);
   return `<button class="back" data-back>← Back</button>
   <section class="panel" style="border-top:3px solid ${s?s.color:'var(--line2)'}">
-    <div class="hero">${p.img?`<img src="${esc(p.img)}" alt="" onerror="this.remove()">`:''}<div class="t"><div class="kicker">${s?esc(s.name):'Other'}${p.cat?' · '+esc(p.cat):''} · #${p.rank||'—'}</div><h1>${esc(p.n)} <span class="dim mono" style="font-size:.5em">${esc(p.s)}</span></h1>
+    <div class="hero">${p.img?`<img src="${esc(p.img)}" alt="" onerror="this.remove()">`:''}<div class="t"><div class="kicker row" style="gap:6px"><select data-act="secO" aria-label="Sector" style="width:auto;padding:3px 8px;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase">${SECTORS.map(o=>`<option value="${o.id}" ${p.sec===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}<option value="other" ${p.sec==='other'?'selected':''}>Other</option></select>${x.secO?'<span class="tag warn">your choice</span>':''}${p.cat?' · '+esc(p.cat):''} · #${p.rank||'—'}</div><h1>${esc(p.n)} <span class="dim mono" style="font-size:.5em">${esc(p.s)}</span></h1>
       <div class="row" style="margin-top:8px"><span class="mono" style="font-size:18px">${usd(p.px)}</span><span class="${cls(p.p30)} mono">${p.p30!=null?pct(p.p30/100):''} 30d</span><span class="dim mono">${p.p1y!=null?pct(p.p1y/100)+' 1y':''}</span><span class="dim mono">${p.athc!=null?num(p.athc,0)+'% from ATH':''}</span>${p.ex?`<span class="tag">${p.ex.includes('B')?'Binance':''}${p.ex.length>1?' · ':''}${p.ex.includes('Y')?'Bybit':''}</span>`:'<span class="tag warn">Not on Binance/Bybit</span>'}</div></div>
       <div class="row" style="gap:16px">${ring(S.total/10,84,null,'QUANT')}${ring(S.conv,84,'var(--sky)','CONVICTION')}</div></div>
     <div class="row" style="margin-top:16px;justify-content:space-between"><div class="pipe" role="group" aria-label="Status">${STATUSES.map(([k,l])=>`<button data-act="status" data-v="${k}" aria-pressed="${x.status===k}">${l}</button>`).join('')}</div>
@@ -973,6 +985,117 @@ function vProject(id){
     <p class="dim" style="font-size:12.5px">The framework's rule: always verify how numbers are measured. TVL can be double-counted, volume can be faked, and protocol revenue does not always reach the token.</p></section>`;
 }
 
+/* ---------- HISTORICAL ODDS: what happened after similar moments (not a prediction) ---------- */
+const ODDS = {busy:false, err:null, H:null, inc: LS.get('sr-odds-inc', {x200:true, ema21:true, fng:true, mvrv:true}), memo:{}};
+const HZ = [[7,'1 week'],[30,'1 month'],[90,'3 months'],[180,'6 months'],[365,'1 year']];
+const DAYN = t => Math.floor(t/864e5);
+async function oddsLoad(){
+  if(ODDS.H || ODDS.busy) return; const c = LS.get('sr-odds-hist', null);
+  if(c && Date.now()-c.t < 20*3600e3){ ODDS.H = oddsPrep(c); return }
+  ODDS.busy=true; ODDS.err=null; render();
+  const out = {t:Date.now(), px:{}, fng:{}, mv:{}};
+  try{
+    // 1) daily BTC closes since 2011 (public dataset on GitHub, updated daily), topped up with Binance
+    try{ const txt = await (await fetch('https://raw.githubusercontent.com/rcaljouw/btc-price-history/main/data/btc-usd-daily.csv',{cache:'no-store'})).text();
+      for(const line of txt.split('\n').slice(1)){ const a=line.split(','); if(a.length<5) continue; const d=DAYN(Date.parse(a[0]+'T00:00:00Z')), cl=+a[4]; if(cl>0) out.px[d]=cl } }catch(e){}
+    let startMs = Date.UTC(2017,7,17); const have=Object.keys(out.px).map(Number); if(have.length>3000) startMs=(Math.max(...have)-5)*864e5;
+    for(let k=0;k<4 && startMs<Date.now()-864e5;k++){ const a=await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000&startTime=${startMs}`); if(!a.length) break; for(const r of a) out.px[DAYN(r[0])]=+r[4]; startMs=a[a.length-1][0]+864e5 }
+    if(Object.keys(out.px).length<1500) throw new Error('price history unavailable');
+    // 2) Fear & Greed since 2018
+    try{ const j=await getJSON('https://api.alternative.me/fng/?limit=0&format=json'); for(const x of j.data||[]) out.fng[DAYN(+x.timestamp*1000)]=+x.value }catch(e){}
+    // 3) MVRV: Coin Metrics community history, then your bot's on-chain file for recent weeks
+    try{ const txt = await (await fetch('https://raw.githubusercontent.com/coinmetrics/data/master/csv/btc.csv',{cache:'no-store'})).text(); const L=txt.split('\n'), h=L[0].split(','), iT=h.indexOf('time'), iM=h.indexOf('CapMVRVCur');
+      if(iT>=0&&iM>=0) for(let i=1;i<L.length;i++){ const a=L[i].split(','); const v=+a[iM]; if(v>0) out.mv[DAYN(Date.parse(a[iT].slice(0,10)+'T00:00:00Z'))]=+v.toFixed(3) } }catch(e){}
+    const oc=EXT.onchain; if(oc&&oc.w) for(const r of oc.w) if(r.mvrv>0) out.mv[DAYN(Date.parse(r.d+'T00:00:00Z'))]=r.mvrv; if(oc&&oc.last&&oc.last.mvrv>0) out.mv[DAYN(Date.parse(oc.last.d+'T00:00:00Z'))]=oc.last.mvrv;
+    LS.set('sr-odds-hist', out); ODDS.H = oddsPrep(out);
+  }catch(e){ ODDS.err = e.message }
+  ODDS.busy=false; render();
+}
+/* turn raw history into one row per day with every condition already bucketed */
+const HALV = ['2012-11-28','2016-07-09','2020-05-11','2024-04-20','2028-04-14'].map(d=>DAYN(Date.parse(d+'T00:00:00Z')));
+const CONDS = [
+  {id:'x200', n:'Price vs 200-week MA', b:[1,1.5,2.5], L:['under 1×','1–1.5×','1.5–2.5×','over 2.5×']},
+  {id:'ema21', n:'21-week EMA', L:['price below','price above']},
+  {id:'dd', n:'From all-time high', b:[-0.5,-0.2], L:['more than −50%','−50% to −20%','within 20%']},
+  {id:'mom', n:'Last 4 weeks', L:['down','up']},
+  {id:'fng', n:'Fear & Greed', b:[25,50,75], L:['extreme fear','fear','greed','extreme greed']},
+  {id:'mvrv', n:'MVRV', b:[1,1.5,2.5,3.5], L:['under 1','1–1.5','1.5–2.5','2.5–3.5','over 3.5']},
+  {id:'cyc', n:'Halving cycle', b:[365,640,1000], L:['first year after halving','day 365–640 (top window)','day 640–1000','1000+ (run-up to halving)']},
+];
+const bucket = (v,b) => { let i=0; while(i<b.length && v>=b[i]) i++; return i };
+function oddsPrep(raw){
+  const days=Object.keys(raw.px).map(Number).sort((a,b)=>a-b), d0=days[0], d1=days[days.length-1], n=d1-d0+1;
+  const c=new Float64Array(n); let last=0; for(let i=0;i<n;i++){ const v=raw.px[d0+i]; if(v>0) last=v; c[i]=last }   // fill the rare missing day
+  const rows=new Array(n); let s=0, ema=c[0], max=0; const k=2/148, fd=Object.keys(raw.fng).map(Number), md=Object.keys(raw.mv).map(Number).sort((a,b)=>a-b);
+  let mi=0, mv=null;
+  for(let i=0;i<n;i++){
+    s+=c[i]; if(i>=1400) s-=c[i-1400]; ema=c[i]*k+ema*(1-k); max=Math.max(max,c[i]); const d=d0+i;
+    while(mi<md.length && md[mi]<=d){ mv=raw.mv[md[mi]]; mi++ } const mvOk = mi>0 && d-md[mi-1] <= 10;
+    const f=raw.fng[d]; const hv=HALV.filter(h=>h<=d).pop();
+    rows[i]={d, c:c[i], v:{
+      x200: i>=1399 ? bucket(c[i]/(s/1400), CONDS[0].b) : null,
+      ema21: i>=200 ? (c[i]>ema?1:0) : null,
+      dd: bucket(c[i]/max-1, CONDS[2].b),
+      mom: i>=28 ? (c[i]>c[i-28]?1:0) : null,
+      fng: f!=null ? bucket(f, CONDS[4].b) : null,
+      mvrv: mvOk && mv>0 ? bucket(mv, CONDS[5].b) : null,
+      cyc: hv!=null ? bucket(d-hv, CONDS[6].b) : null }};
+  }
+  return {rows, d0, d1, c};
+}
+function oddsStats(H, inc){
+  const key = Object.keys(inc).filter(k=>inc[k]).sort().join(','); if(ODDS.memo[key]) return ODDS.memo[key];
+  const {rows, c} = H, n=rows.length, now=rows[n-1], ids=Object.keys(inc).filter(k=>inc[k] && now.v[k]!=null);
+  const weeks=[]; for(let i=n-1;i>=0;i-=7) weeks.push(i); weeks.reverse();   // one sample per week, aligned to today
+  const match = i => ids.every(k=>rows[i].v[k]===now.v[k]);
+  const out = {ids, now, hz:[]};
+  for(const [h,label] of HZ){
+    const all=weeks.filter(i=>i+h<n && ids.every(k=>rows[i].v[k]!=null)), M=all.filter(match);
+    const r=M.map(i=>c[i+h]/c[i]-1).sort((a,b)=>a-b), q=p=>r.length?r[Math.min(r.length-1,Math.floor(p*(r.length-1)))]:null;
+    let ep=0, prev=-1e9; const epStart=[]; for(const i of M){ if(i-prev>56){ ep++; epStart.push(i) } prev=i }
+    const base = all.length ? all.filter(i=>c[i+h]>c[i]).length/all.length : null, up = r.length ? r.filter(x=>x>0).length/r.length : null;
+    out.hz.push({h, label, n:M.length, ep, up, base, med:q(0.5), p10:q(0.1), p90:q(0.9), epStart});
+  }
+  // honest check: would this method have helped in the past? (only data known at that moment)
+  out.track = HZ.map(([h,label])=>{ let calls=0, hit=0, upAll=0, cnt=0, cep=0, cprev=-1e9;
+    for(let wi=0; wi<weeks.length; wi++){ const d=weeks[wi]; if(rows[d].d < DAYN(Date.UTC(2018,0,1)) || d+h>=n) continue; if(!ids.every(k=>rows[d].v[k]!=null)) continue;
+      cnt++; if(c[d+h]>c[d]) upAll++;
+      let m=0, u=0, ep=0, prev=-1e9;
+      for(let wj=0; wj<wi; wj++){ const j=weeks[wj]; if(j+h>d) break; if(!ids.every(k=>rows[j].v[k]!=null && rows[j].v[k]===rows[d].v[k])) continue; m++; if(c[j+h]>c[j]) u++; if(j-prev>56) ep++; prev=j }
+      if(ep<4) continue; const p=u/m; if(p>=0.65||p<=0.35){ calls++; if(d-cprev>56) cep++; cprev=d; if((p>=0.65)===(c[d+h]>c[d])) hit++ } }
+    return {h, label, calls, cep, hit, of:cnt, upAll: cnt?upAll/cnt:null} });
+  ODDS.memo[key]=out; return out;
+}
+function oddsRead(z){
+  if(z.ep<4) return ['Too few similar moments','faint'];
+  if(Math.abs(z.up-z.base)<0.1) return ['No edge: like any other time',''];
+  return z.up>z.base ? ['Historically tilted up','up'] : ['Historically tilted down','down'];
+}
+function oddsHtml(){
+  if(!ODDS.H){ oddsLoad(); return `<section class="panel"><h2>Historical odds</h2>${ODDS.err?`<p class="down">Could not load history: ${esc(ODDS.err)}</p><button class="btn ghost sm" data-act="oddsretry">Try again</button>`:loading('Loading 12 years of Bitcoin history…')}</section>` }
+  const S = oddsStats(ODDS.H, ODDS.inc), now=S.now;
+  const chips = CONDS.map(k=>{ const v=now.v[k.id]; if(v==null) return ''; const on=!!ODDS.inc[k.id];
+    return `<button class="chipbtn" data-act="oddsinc" data-k="${k.id}" aria-pressed="${on}"><span>${esc(k.n)}</span><b>${esc(k.L[v])}</b></button>` }).join('');
+  const fmtR = v => v==null?'—':(v>=0?'+':'−')+num(Math.abs(v*100),0)+'%';
+  const z180 = S.hz.find(z=>z.h===180), eps = z180 ? z180.epStart.slice(-8).map(i=>{ const r=ODDS.H.rows[i], j=i+180<ODDS.H.rows.length?ODDS.H.c[i+180]/ODDS.H.c[i]-1:null; return `<span class="tag">${new Date(r.d*864e5).toLocaleDateString('en-GB',{month:'short',year:'numeric'})}${j!=null?` · <b class="${cls(j)}">${fmtR(j)}</b>`:''}</span>` }).join('') : '';
+  return `<section class="panel"><h2>Historical odds</h2>
+    <p class="sub">Not a prediction. What Bitcoin did after moments that looked like today, since 2014. Open “Conditions” to include or leave some out; fewer conditions = more cases but less alike. Samples are one per week.</p>
+    <details class="more-d" data-k="oddscond" ${DOPEN.has('oddscond')?'open':''}><summary>Conditions: ${esc(CONDS.filter(k=>ODDS.inc[k.id]&&now.v[k.id]!=null).map(k=>k.n+': '+k.L[now.v[k.id]]).join(' · ')||'none')} · change</summary><div class="row" style="gap:6px;margin:10px 0 4px">${chips}</div></details>
+    ${oddsTbl(S.hz.filter(z=>z.h>=180))}
+    <details class="more-d" data-k="oddsshort" ${DOPEN.has('oddsshort')?'open':''}><summary>1 week to 3 months (mostly noise)</summary>${oddsTbl(S.hz.filter(z=>z.h<180))}<p class="dim" style="font-size:12.5px">The track record below shows these short horizons did not beat “always up”. Shown for completeness, not for decisions.</p></details>
+    <p class="dim" style="font-size:12.5px">“Similar moments” counts separate episodes (weeks close together are one episode), because ten weeks in the same crash are one event, not ten. Typical range = 10th to 90th percentile: 1 in 10 cases did worse than the left number.</p>
+    ${eps?`<h3 style="margin:16px 0 8px">The most recent similar moments (6 months later)</h3><div class="row" style="gap:6px">${eps}</div>`:''}
+    <h3 style="margin:20px 0 6px">Would this have helped in the past?</h3>
+    <p class="dim" style="font-size:12.5px;margin-top:0">Every week since 2018, using only history known at that moment: if similar moments were 65%+ one way (with at least 4 episodes), count that as a call.</p>
+    ${trackTbl(S.track.filter(t=>t.h>=180))}
+    <details class="more-d" data-k="trackshort" ${DOPEN.has('trackshort')?'open':''}><summary>Track record for 1 week to 3 months</summary>${trackTbl(S.track.filter(t=>t.h<180))}</details>
+    <p class="dim" style="font-size:12.5px">How to read it: a horizon only deserves trust if “Right” clearly beats “Always up” <i>and</i> the calls come from many separate episodes; 80 weekly calls from 3 episodes is really 3 data points. Short horizons are close to a coin flip, which is normal. The past four cycles are few data points, cycles get milder, and anything can happen once.</p></section>`;
+  function oddsTbl(rows){ return `<div class="tw"><table class="t cards c1"><thead><tr><th class="l">After</th><th>Similar moments</th><th>Higher after</th><th>Normal</th><th>Median</th><th>Typical range</th><th class="l">Read</th></tr></thead><tbody>
+    ${rows.map(z=>{ const [rd,tone]=oddsRead(z); return `<tr style="cursor:default"><td class="l"><b>${esc(z.label)}</b></td><td data-l="Similar moments">${z.ep} <span class="faint">(${z.n} wks)</span></td><td data-l="Higher after" class="${z.ep>=4?cls(z.up-z.base):''}">${z.n?pc(z.up):'—'}</td><td data-l="Normal">${pc(z.base)}</td><td data-l="Median" class="${cls(z.med)}">${fmtR(z.med)}</td><td data-l="Typical range">${z.n?fmtR(z.p10)+' … '+fmtR(z.p90):'—'}</td><td data-l="Read" class="l ${tone}" style="white-space:normal">${esc(rd)}</td></tr>` }).join('')}</tbody></table></div>` }
+  function trackTbl(rows){ return `<div class="tw"><table class="t cards c1"><thead><tr><th class="l">After</th><th>Weeks with a clear tilt</th><th>Right</th><th>“Always up” would score</th></tr></thead><tbody>
+    ${rows.map(t=>`<tr style="cursor:default"><td class="l"><b>${esc(t.label)}</b></td><td data-l="Clear tilt">${t.calls} of ${t.of} <span class="faint">(${t.cep} episodes)</span></td><td data-l="Right" class="${t.calls?((t.hit/t.calls)-(t.upAll||0)>0.05?'up':(t.hit/t.calls)<(t.upAll||0)?'down':''):''}">${t.calls?pc(t.hit/t.calls):'—'}</td><td data-l="Always up">${pc(t.upAll)}</td></tr>`).join('')}</tbody></table></div>` }
+}
+
 /* ---------- MARKET ---------- */
 const MACRO = [
   ['fed','Federal Reserve',['Cutting','Paused','Hiking'],'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html'],
@@ -1002,6 +1125,7 @@ function vMarket(){
       ${r.fund?`<div class="kpi"><div class="k">Funding 30d</div><div class="v ${r.fund.btc>=0.0003?'down':''}">${(r.fund.btc*100).toFixed(4)}%</div><div class="n">BTC per 8h · ETH ${r.fund.eth!=null?(r.fund.eth*100).toFixed(4)+'%':'—'}</div></div>`:''}
       ${r.oc?`<div class="kpi"><div class="k">On-chain cycle</div><div class="v">${r.oc.z!=null?'Z '+num(r.oc.z,2):'—'}</div><div class="n">MVRV Z-score from your Reactor bot · ${r.oc.z<0?'deep value':r.oc.z<2?'healthy':r.oc.z<3?'heating up':'overheated'}</div></div>`:`<div class="kpi"><div class="k">On-chain cycle</div><div class="v faint">—</div><div class="n">Connect sync to read your bot's MVRV data</div></div>`}
     </div></section>
+  ${oddsHtml()}
   <div class="grid2">
     <section class="panel"><h2>Stablecoin supply</h2><p class="sub">Dry powder: dollars on-chain that can buy crypto. Growth = fresh liquidity.</p>
       ${MK.stable?lineChart([{name:'Stablecoins',color:'#34d399',pts:MK.stable,fill:true}],{h:180,fmt:v=>'$'+C.fmtBig(v)}):loading('Loading…')}
@@ -1009,8 +1133,8 @@ function vMarket(){
     <section class="panel"><h2>Altcoin breadth</h2><p class="sub">How many of the top 100 alts beat Bitcoin. Broad strength = alt season, narrow = only a few winners.</p>
       ${r.breadth?`<div class="bars"><div class="bar"><span>Beat BTC · 30d</span><div class="tr"><i style="width:${r.breadth.beat30*100}%"></i></div><span class="w">${pc(r.breadth.beat30)}</span></div><div class="bar"><span>Beat BTC · 1y</span><div class="tr"><i style="width:${r.breadth.beat1y*100}%"></i></div><span class="w">${pc(r.breadth.beat1y)}</span></div><div class="bar"><span>Up in 30 days</span><div class="tr"><i style="width:${r.breadth.up30*100}%;background:var(--mint)"></i></div><span class="w">${pc(r.breadth.up30)}</span></div></div><p class="dim" style="font-size:12.5px">Median alt over 1 year: <b class="${cls(r.breadth.med1y)}">${pct(r.breadth.med1y/100)}</b></p>`:'<div class="empty">Load market data first.</div>'}</section>
   </div>
-  <section class="panel"><h2>Sector rotation</h2><p class="sub">Market-cap weighted price change per sector. Money moves between narratives; the framework says: understand a sector before the market prices it in.</p>
-    ${secRot.length?`<div class="bars">${secRot.map(x=>`<div class="bar"><span>${esc(x.s.short)}</span><div class="tr" style="position:relative"><i style="width:${Math.min(100,Math.abs(x.p30))}%;background:${x.p30>=0?'var(--mint)':'var(--rose)'}"></i></div><span class="w ${cls(x.p30)}">${pct(x.p30/100)}</span><span class="why">1 year ${x.p1y!=null?pct(x.p1y/100):'—'}</span></div>`).join('')}</div>`:'<div class="empty">Load market data first.</div>'}</section>
+  <section class="panel"><details class="more-d" data-k="secrot" ${DOPEN.has('secrot')?'open':''} style="margin:0;border:0;padding:0"><summary>Sector rotation · short-term price moves per sector (context only)</summary><p class="sub" style="margin-top:10px">Market-cap weighted price change per sector. 30-day moves are mostly noise for a 2027–2029 horizon; the 1-year column and the sector scores matter more.</p>
+    ${secRot.length?`<div class="bars">${secRot.map(x=>`<div class="bar"><span>${esc(x.s.short)}</span><div class="tr" style="position:relative"><i style="width:${Math.min(100,Math.abs(x.p30))}%;background:${x.p30>=0?'var(--mint)':'var(--rose)'}"></i></div><span class="w ${cls(x.p30)}">${pct(x.p30/100)}</span><span class="why">1 year ${x.p1y!=null?pct(x.p1y/100):'—'}</span></div>`).join('')}</div>`:'<div class="empty">Load market data first.</div>'}</details></section>
   <section class="panel"><h2>Macro checklist</h2><p class="sub">No free source feeds these into a browser, so you fill them in monthly from the linked pages. Green options are good for risk assets.${mac.u?` Last update ${dshort(new Date(mac.u).toISOString())}.`:''}</p>
     ${MACRO.map(([k,l,opts,url])=>`<div class="chk"><div><b>${esc(l)}</b><div class="ev"><a href="${esc(url)}" target="_blank" rel="noopener">source ↗</a></div></div><div class="seg" role="group" aria-label="${esc(l)}">${opts.map((o,i)=>`<button data-act="macro" data-k="${k}" data-v="${esc(o)}" aria-pressed="${mac[k]===o}" style="${mac[k]===o?`color:${i===0?'var(--mint)':i===2?'var(--rose)':'var(--ink)'}`:''}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
     ${macScore?`<p style="margin-top:12px">Macro tailwind: <b class="${macScore.v>=0.6?'up':macScore.v<=0.4?'down':'warnc'}">${pc(macScore.v)}</b> from ${macScore.n} inputs.</p>`:''}</section>`;
@@ -1088,6 +1212,7 @@ addEventListener('popstate', route); addEventListener('hashchange', route);
 /* ---------- events ---------- */
 $('tabs').addEventListener('click', e=>{ const b=e.target.closest('[data-v]'); if(b) go(b.dataset.v) });
 $('setBtn').addEventListener('click', ()=>go('settings'));
+document.addEventListener('toggle', e=>{ const d=e.target; if(d.dataset&&d.dataset.k){ d.open?DOPEN.add(d.dataset.k):DOPEN.delete(d.dataset.k) } }, true);
 $('main').addEventListener('click', e=>{
   const t=e.target;
   const back=t.closest('[data-back]'); if(back){ if(HIST.length){ HIST.pop(); history.back() } else go('desk'); return }
@@ -1102,6 +1227,8 @@ $('main').addEventListener('click', e=>{
     if(act==='disconnect'){ sync=null; try{ localStorage.removeItem(SYNC_K) }catch(_){} syncChip('','Local'); render(); return }
     if(act==='unblock'){ R.block[a.dataset.s]=touch({on:false}); commit(); recompute(); render(); return }
     if(act==='critreset'){ const u=S_(a.dataset.sid); if(u.scores) delete u.scores[a.dataset.c]; touch(u); commit(); render(); return }
+    if(act==='oddsinc'){ ODDS.inc={...ODDS.inc,[a.dataset.k]:!ODDS.inc[a.dataset.k]}; LS.set('sr-odds-inc',ODDS.inc); render(); return }
+    if(act==='oddsretry'){ ODDS.err=null; oddsLoad(); return }
     if(act==='macro'){ R.macro={...R.macro,[a.dataset.k]:a.dataset.v}; touch(R.macro); commit(); render(); return }
     const id=ARG;
     if(act==='status'){ const x=P_(id); x.status = x.status===a.dataset.v?null:a.dataset.v; if(x.status&&!x.review) x.review=addDays(today(),30); touch(x); commit(); render(); toast(x.status?`${(proj(id)||{}).s} → ${STATUSES.find(s=>s[0]===x.status)[1]}`:'Status cleared'); return }
@@ -1128,6 +1255,7 @@ $('main').addEventListener('input', e=>{
 $('main').addEventListener('change', e=>{
   const t=e.target;
   if(t.id==='pfSec'||t.id==='pfSt'||t.id==='pfSort'){ PF[{pfSec:'sec',pfSt:'st',pfSort:'sort'}[t.id]]=t.value; if(t.id==='pfSort') PF.dir = (COLS.find(c=>c[0]===t.value)||[])[3]?1:-1; PF.n=60; LS.set('sr-pf',PF); t.blur(); render(); return }
+  if(t.dataset.act==='secO'){ const p=proj(ARG), x=P_(ARG); x.secO = t.value===p.sec0 ? null : t.value; touch(x); commit(); recompute(); render(); toast(x.secO?`${p.s} moved to ${SEC[t.value]?SEC[t.value].name:'Other'}`:`${p.s} back to its data sector`); return }
   if(t.dataset.act==='th'||t.dataset.act==='limit'||t.dataset.act==='tk'){ if(t.tagName==='TEXTAREA') return; setTimeout(()=>{ recompute(); render() },0) } // after focus has moved, so a tap on the next field is not lost
 });
 $('main').addEventListener('submit', e=>{ if(e.target.id==='syncForm'){ e.preventDefault(); const v=$('syncToken').value.trim(); if(v) connect(v) } });
